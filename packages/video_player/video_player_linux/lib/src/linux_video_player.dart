@@ -11,9 +11,15 @@ import 'package:video_player_platform_interface/video_player_platform_interface.
 import 'messages.g.dart';
 
 /// Audio-only synthetic player IDs start at this value (matches the native
-/// counter in `video_player.cc`). Players with IDs at or above this number
-/// have no GL texture and must not be wrapped in a `Texture` widget.
+/// counter in `video_player.cc`). Players with IDs in
+/// [kLinuxAudioOnlyIdBase, kLinuxAudioOnlyIdEnd) have no texture and must not
+/// be wrapped in a `Texture` widget.
 const int kLinuxAudioOnlyIdBase = 0x7F000000;
+
+/// End (exclusive) of the audio-only player ID range. IDs above it are real
+/// textures: on the Vulkan backends ivi-homescreen numbers VkImage textures
+/// from 2^48, far above [kLinuxAudioOnlyIdBase].
+const int kLinuxAudioOnlyIdEnd = kLinuxAudioOnlyIdBase + 0x01000000;
 
 /// A Linux-specific media event carrying album art / metadata payloads not
 /// representable by the upstream `VideoEventType` enum. Subscribe via
@@ -287,9 +293,10 @@ class LinuxVideoPlayer extends VideoPlayerPlatform {
 
   @override
   Widget buildViewWithOptions(VideoViewOptions options) {
-    // Audio-only players don't have a backing GL texture; binding them to a
+    // Audio-only players don't have a backing texture; binding them to a
     // `Texture` widget would render an opaque black square.
-    if (options.playerId >= kLinuxAudioOnlyIdBase) {
+    if (options.playerId >= kLinuxAudioOnlyIdBase &&
+        options.playerId < kLinuxAudioOnlyIdEnd) {
       return const SizedBox.shrink();
     }
     return Texture(textureId: options.playerId);

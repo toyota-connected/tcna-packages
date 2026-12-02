@@ -435,6 +435,21 @@ void main() {
           VideoViewOptions(playerId: kLinuxAudioOnlyIdBase + 5));
       expect(widget, isA<SizedBox>());
     });
+
+    test('buildViewWithOptions returns a Texture for VkImage texture IDs', () {
+      // ivi-homescreen numbers VkImage textures from 2^48.
+      const int vkImageTextureId = 1 << 48;
+      final widget = player.buildViewWithOptions(
+          const VideoViewOptions(playerId: vkImageTextureId));
+      expect(widget, isA<Texture>());
+      expect((widget as Texture).textureId, vkImageTextureId);
+    });
+
+    test('buildViewWithOptions returns a Texture for GL texture IDs', () {
+      final widget =
+          player.buildViewWithOptions(const VideoViewOptions(playerId: 3));
+      expect(widget, isA<Texture>());
+    });
   });
 }
 
