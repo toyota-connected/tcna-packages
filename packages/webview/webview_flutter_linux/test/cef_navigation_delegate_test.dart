@@ -8,8 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:webview_flutter_linux/src/cef_proxy.dart';
-import 'package:webview_flutter_linux/src/cef_webview.dart'
-    as cef_webview;
+import 'package:webview_flutter_linux/src/cef_webview.dart' as cef_webview;
 import 'package:webview_flutter_linux/webview_flutter_linux.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
@@ -48,8 +47,7 @@ void main() {
           CefNavigationDelegate(_buildCreationParams());
 
       late final String callbackUrl;
-      cefNavigationDelegate
-          .setOnPageStarted((String url) => callbackUrl = url);
+      cefNavigationDelegate.setOnPageStarted((String url) => callbackUrl = url);
 
       CapturingWebViewClient.lastCreatedDelegate.onPageStarted!(
         cef_webview.WebView.detached(),
@@ -106,8 +104,8 @@ void main() {
         ),
       );
 
-      expect(callbackError.errorCode,
-          cef_webview.WebViewClient.errorFileNotFound);
+      expect(
+          callbackError.errorCode, cef_webview.WebViewClient.errorFileNotFound);
       expect(callbackError.description, 'Page not found.');
       expect(callbackError.errorType, WebResourceErrorType.fileNotFound);
       expect(callbackError.isForMainFrame, false);
@@ -128,8 +126,8 @@ void main() {
         'https://www.google.com',
       );
 
-      expect(callbackError.errorCode,
-          cef_webview.WebViewClient.errorFileNotFound);
+      expect(
+          callbackError.errorCode, cef_webview.WebViewClient.errorFileNotFound);
       expect(callbackError.description, 'Page not found.');
       expect(callbackError.errorType, WebResourceErrorType.fileNotFound);
       expect(callbackError.isForMainFrame, true);

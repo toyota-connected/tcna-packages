@@ -48,8 +48,7 @@ class WebViewCefWidget extends StatefulWidget {
   final cef_webview.FlutterAssetManager flutterAssetManager;
 
   /// Callback to build a widget once [cef_webview.WebView] has been initialized.
-  final Widget Function(WebViewCefPlatformController controller)
-      onBuildWidget;
+  final Widget Function(WebViewCefPlatformController controller) onBuildWidget;
 
   /// Manages the JavaScript storage APIs.
   final cef_webview.WebStorage? webStorage;
@@ -246,8 +245,7 @@ class WebViewCefPlatformController extends WebViewPlatformController {
     this,
     (WeakReference<WebViewCefPlatformController> weakReference) {
       return (_, int progress) {
-        final WebViewCefPlatformController? controller =
-            weakReference.target;
+        final WebViewCefPlatformController? controller = weakReference.target;
         if (controller != null && controller._hasProgressTracking) {
           controller.callbacksHandler.onProgress(progress);
         }
@@ -579,8 +577,7 @@ class WebViewCefPlatformController extends WebViewPlatformController {
 }
 
 /// Exposes a channel to receive calls from javaScript.
-class WebViewCefJavaScriptChannel
-    extends cef_webview.JavaScriptChannel {
+class WebViewCefJavaScriptChannel extends cef_webview.JavaScriptChannel {
   /// Creates a [WebViewCefJavaScriptChannel].
   WebViewCefJavaScriptChannel(
     super.channelName,

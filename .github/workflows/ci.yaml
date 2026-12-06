@@ -45,10 +45,17 @@ jobs:
         with:
           package-path: ${{ inputs.package-path }}
 
+      # dart format walks the directories itself.  The glob this used,
+      # ./**/*.dart, only reached one directory down: bash expands ** as *
+      # unless globstar is set.
       - name: "dart format"
         run: |
-          echo "Checking Dart formatting...\nFiles displayed below:"
-          dart format -o none --set-exit-if-changed ./**/*.dart
+          dirs=()
+          for d in lib test pigeons; do
+            if [ -d "$d" ]; then dirs+=("$d"); fi
+          done
+          echo "Checking Dart formatting in: ${dirs[*]}"
+          dart format -o none --set-exit-if-changed "${dirs[@]}"
           echo "No formatting issues found."
 
   analyze:

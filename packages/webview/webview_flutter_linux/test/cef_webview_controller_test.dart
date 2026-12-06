@@ -8,8 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:webview_flutter_linux/src/cef_proxy.dart';
-import 'package:webview_flutter_linux/src/cef_webview.dart'
-    as cef_webview;
+import 'package:webview_flutter_linux/src/cef_webview.dart' as cef_webview;
 import 'package:webview_flutter_linux/src/cef_webview_api_impls.dart';
 import 'package:webview_flutter_linux/src/instance_manager.dart';
 import 'package:webview_flutter_linux/src/platform_views_service_proxy.dart';
@@ -67,9 +66,7 @@ void main() {
         cef_webview.WebChromeClient instance,
         cef_webview.PermissionRequest request,
       )? onPermissionRequest,
-      void Function(
-              cef_webview.WebChromeClient instance,
-              cef_webview.View view,
+      void Function(cef_webview.WebChromeClient instance, cef_webview.View view,
               cef_webview.CustomViewCallback callback)?
           onShowCustomView,
       void Function(cef_webview.WebChromeClient instance)? onHideCustomView,
@@ -86,8 +83,7 @@ void main() {
     cef_webview.WebStorage? mockWebStorage,
     cef_webview.WebSettings? mockSettings,
   }) {
-    final cef_webview.WebView nonNullMockWebView =
-        mockWebView ?? MockWebView();
+    final cef_webview.WebView nonNullMockWebView = mockWebView ?? MockWebView();
 
     final CefWebViewControllerCreationParams creationParams =
         CefWebViewControllerCreationParams(
@@ -95,8 +91,7 @@ void main() {
             cefWebViewProxy: CefWebViewProxy(
               createCefWebChromeClient: createWebChromeClient ??
                   ({
-                    void Function(cef_webview.WebView, int)?
-                        onProgressChanged,
+                    void Function(cef_webview.WebView, int)? onProgressChanged,
                     Future<List<String>> Function(
                       cef_webview.WebView webView,
                       cef_webview.FileChooserParams params,
@@ -192,8 +187,7 @@ void main() {
   }
 
   group('CefWebViewController', () {
-    CefJavaScriptChannelParams
-        createCefJavaScriptChannelParamsWithMocks({
+    CefJavaScriptChannelParams createCefJavaScriptChannelParamsWithMocks({
       String? name,
       MockJavaScriptChannel? mockJavaScriptChannel,
     }) {
@@ -326,8 +320,8 @@ void main() {
 
       verify(mockAssetManager.getAssetFilePathByName('mock_key')).called(1);
       verify(mockAssetManager.list('www')).called(1);
-      verify(mockWebView.loadUrl(
-          'file:///cef_asset/www/mock_file.html', <String, String>{}));
+      verify(mockWebView
+          .loadUrl('file:///cef_asset/www/mock_file.html', <String, String>{}));
     });
 
     test(
@@ -576,15 +570,13 @@ void main() {
     });
 
     test('onProgress', () {
-      final CefNavigationDelegate cefNavigationDelegate =
-          CefNavigationDelegate(
+      final CefNavigationDelegate cefNavigationDelegate = CefNavigationDelegate(
         CefNavigationDelegateCreationParams
             .fromPlatformNavigationDelegateCreationParams(
           const PlatformNavigationDelegateCreationParams(),
           cefWebViewProxy: const CefWebViewProxy(
             createCefWebViewClient: cef_webview.WebViewClient.detached,
-            createCefWebChromeClient:
-                cef_webview.WebChromeClient.detached,
+            createCefWebChromeClient: cef_webview.WebChromeClient.detached,
             createDownloadListener: cef_webview.DownloadListener.detached,
           ),
         ),
@@ -791,8 +783,7 @@ void main() {
                   cef_webview.View view,
                   cef_webview.CustomViewCallback callback)?
               onShowCustomView,
-          void Function(cef_webview.WebChromeClient instance)?
-              onHideCustomView,
+          void Function(cef_webview.WebChromeClient instance)? onHideCustomView,
           dynamic onConsoleMessage,
         }) {
           onShowCustomViewHandle = onShowCustomView!;
@@ -1608,11 +1599,8 @@ void main() {
         (WidgetTester tester) async {
       final MockWebChromeClient mockWebChromeClient = MockWebChromeClient();
 
-      void Function(
-              cef_webview.WebChromeClient instance,
-              cef_webview.View view,
-              cef_webview.CustomViewCallback callback)?
-          onShowCustomViewCallback;
+      void Function(cef_webview.WebChromeClient instance, cef_webview.View view,
+          cef_webview.CustomViewCallback callback)? onShowCustomViewCallback;
 
       final CefWebViewController controller = createControllerWithMocks(
         createWebChromeClient: ({
@@ -1813,8 +1801,7 @@ void main() {
         (WidgetTester tester) async {
       final CefWebViewController controller = createControllerWithMocks();
 
-      final CefCustomViewWidget customViewWidget =
-          CefCustomViewWidget.private(
+      final CefCustomViewWidget customViewWidget = CefCustomViewWidget.private(
         key: const Key('test_custom_view'),
         customView: cef_webview.View.detached(),
         controller: controller,
@@ -1846,8 +1833,7 @@ void main() {
         ),
       ).thenReturn(MockSurfaceAndroidViewController());
 
-      final CefCustomViewWidget customViewWidget =
-          CefCustomViewWidget.private(
+      final CefCustomViewWidget customViewWidget = CefCustomViewWidget.private(
         controller: controller,
         customView: cef_webview.View.detached(),
         platformViewsServiceProxy: mockPlatformViewsService,

@@ -31,8 +31,7 @@ class CefWebViewProxy {
 
   /// Constructs a [cef_webview.WebChromeClient].
   final cef_webview.WebChromeClient Function({
-    void Function(cef_webview.WebView webView, int progress)?
-        onProgressChanged,
+    void Function(cef_webview.WebView webView, int progress)? onProgressChanged,
     Future<List<String>> Function(
       cef_webview.WebView webView,
       cef_webview.FileChooserParams params,
@@ -41,17 +40,15 @@ class CefWebViewProxy {
       cef_webview.WebChromeClient instance,
       cef_webview.PermissionRequest request,
     )? onPermissionRequest,
-    Future<void> Function(String origin,
-            cef_webview.GeolocationPermissionsCallback callback)?
+    Future<void> Function(
+            String origin, cef_webview.GeolocationPermissionsCallback callback)?
         onGeolocationPermissionsShowPrompt,
     void Function(cef_webview.WebChromeClient instance)?
         onGeolocationPermissionsHidePrompt,
     void Function(cef_webview.WebChromeClient instance,
             cef_webview.ConsoleMessage message)?
         onConsoleMessage,
-    void Function(
-            cef_webview.WebChromeClient instance,
-            cef_webview.View view,
+    void Function(cef_webview.WebChromeClient instance, cef_webview.View view,
             cef_webview.CustomViewCallback callback)?
         onShowCustomView,
     void Function(cef_webview.WebChromeClient instance)? onHideCustomView,
@@ -98,8 +95,7 @@ class CefWebViewProxy {
   }) createCefWebViewClient;
 
   /// Constructs a [cef_webview.FlutterAssetManager].
-  final cef_webview.FlutterAssetManager Function()
-      createFlutterAssetManager;
+  final cef_webview.FlutterAssetManager Function() createFlutterAssetManager;
 
   /// Constructs a [cef_webview.JavaScriptChannel].
   final cef_webview.JavaScriptChannel Function(

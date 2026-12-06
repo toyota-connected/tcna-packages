@@ -17,6 +17,7 @@
   "useGitignore": true,
   "words": [
     "Embedder", "TCNA", "ktfmt", "Sketchfab", "collidables", "Skybox", "GLTF", "homescreen",
-    "Filament", "Sequoia", "guids", "webviewflutter", "theblueturtle", "Gamedirection", "Rideout"
+    "Filament", "Sequoia", "guids", "webviewflutter", "theblueturtle", "Gamedirection", "Rideout",
+    "DBUILD", "DPLUGINS", "clion"
   ]
 }

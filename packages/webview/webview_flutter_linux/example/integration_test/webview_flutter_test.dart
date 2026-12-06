@@ -19,7 +19,7 @@ import 'package:webview_flutter_linux/src/cef_webview.g.dart';
 import 'package:webview_flutter_linux/src/cef_webview_api_impls.dart';
 import 'package:webview_flutter_linux/src/instance_manager.dart';
 import 'package:webview_flutter_linux/src/weak_reference_utils.dart';
-import 'package:webview_flutter_linux/webview_flutter_cef.dart';
+import 'package:webview_flutter_linux/webview_flutter_linux.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 Future<void> main() async {
@@ -139,7 +139,7 @@ Future<void> main() async {
         Builder(
           builder: (BuildContext context) {
             return PlatformWebViewWidget(
-              AndroidWebViewWidgetCreationParams(
+              CefWebViewWidgetCreationParams(
                 instanceManager: instanceManager,
                 controller: PlatformWebViewController(
                   const PlatformWebViewControllerCreationParams(),
@@ -155,7 +155,7 @@ Future<void> main() async {
         Builder(
           builder: (BuildContext context) {
             return PlatformWebViewWidget(
-              AndroidWebViewWidgetCreationParams(
+              CefWebViewWidgetCreationParams(
                 instanceManager: instanceManager,
                 controller: PlatformWebViewController(
                   const PlatformWebViewControllerCreationParams(),
@@ -424,12 +424,12 @@ Future<void> main() async {
     testWidgets('Auto media playback', (WidgetTester tester) async {
       Completer<void> pageLoaded = Completer<void>();
 
-      AndroidWebViewController controller = AndroidWebViewController(
+      CefWebViewController controller = CefWebViewController(
         const PlatformWebViewControllerCreationParams(),
       );
       await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
       await controller.setMediaPlaybackRequiresUserGesture(false);
-      AndroidNavigationDelegate delegate = AndroidNavigationDelegate(
+      CefNavigationDelegate delegate = CefNavigationDelegate(
         const PlatformNavigationDelegateCreationParams(),
       );
       await delegate.setOnPageFinished((_) => pageLoaded.complete());
@@ -458,11 +458,11 @@ Future<void> main() async {
       expect(isPaused, false);
 
       pageLoaded = Completer<void>();
-      controller = AndroidWebViewController(
+      controller = CefWebViewController(
         const PlatformWebViewControllerCreationParams(),
       );
       await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
-      delegate = AndroidNavigationDelegate(
+      delegate = CefNavigationDelegate(
         const PlatformNavigationDelegateCreationParams(),
       );
       await delegate.setOnPageFinished((_) => pageLoaded.complete());
@@ -495,12 +495,12 @@ Future<void> main() async {
       final Completer<void> pageLoaded = Completer<void>();
       final Completer<void> videoPlaying = Completer<void>();
 
-      final AndroidWebViewController controller = AndroidWebViewController(
+      final CefWebViewController controller = CefWebViewController(
         const PlatformWebViewControllerCreationParams(),
       );
       await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
       await controller.setMediaPlaybackRequiresUserGesture(false);
-      final AndroidNavigationDelegate delegate = AndroidNavigationDelegate(
+      final CefNavigationDelegate delegate = CefNavigationDelegate(
         const PlatformNavigationDelegateCreationParams(),
       );
       await delegate.setOnPageFinished((_) => pageLoaded.complete());
@@ -550,12 +550,12 @@ Future<void> main() async {
       final Completer<void> fullscreenExited = Completer<void>();
       final Completer<void> pageLoaded = Completer<void>();
 
-      final AndroidWebViewController controller = AndroidWebViewController(
+      final CefWebViewController controller = CefWebViewController(
         const PlatformWebViewControllerCreationParams(),
       );
       await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
       await controller.setMediaPlaybackRequiresUserGesture(false);
-      final AndroidNavigationDelegate delegate = AndroidNavigationDelegate(
+      final CefNavigationDelegate delegate = CefNavigationDelegate(
         const PlatformNavigationDelegateCreationParams(),
       );
       await delegate.setOnPageFinished((_) => pageLoaded.complete());
@@ -639,12 +639,12 @@ Future<void> main() async {
     testWidgets('Auto media playback', (WidgetTester tester) async {
       Completer<void> pageLoaded = Completer<void>();
 
-      AndroidWebViewController controller = AndroidWebViewController(
+      CefWebViewController controller = CefWebViewController(
         const PlatformWebViewControllerCreationParams(),
       );
       await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
       await controller.setMediaPlaybackRequiresUserGesture(false);
-      AndroidNavigationDelegate delegate = AndroidNavigationDelegate(
+      CefNavigationDelegate delegate = CefNavigationDelegate(
         const PlatformNavigationDelegateCreationParams(),
       );
       await delegate.setOnPageFinished((_) => pageLoaded.complete());
@@ -673,11 +673,11 @@ Future<void> main() async {
       expect(isPaused, false);
 
       pageLoaded = Completer<void>();
-      controller = AndroidWebViewController(
+      controller = CefWebViewController(
         const PlatformWebViewControllerCreationParams(),
       );
       await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
-      delegate = AndroidNavigationDelegate(
+      delegate = CefNavigationDelegate(
         const PlatformNavigationDelegateCreationParams(),
       );
       await delegate.setOnPageFinished((_) => pageLoaded.complete());
@@ -1231,7 +1231,7 @@ Future<void> main() async {
       Builder(
         builder: (BuildContext context) {
           return PlatformWebViewWidget(
-            AndroidWebViewWidgetCreationParams(controller: controller),
+            CefWebViewWidgetCreationParams(controller: controller),
           ).build(context);
         },
       ),
@@ -1271,7 +1271,7 @@ Future<void> main() async {
       Builder(
         builder: (BuildContext context) {
           return PlatformWebViewWidget(
-            AndroidWebViewWidgetCreationParams(controller: controller),
+            CefWebViewWidgetCreationParams(controller: controller),
           ).build(context);
         },
       ),
@@ -1428,7 +1428,7 @@ Future<void> main() async {
   );
 
   testWidgets(
-    '`AndroidWebViewController` can be reused with a new `AndroidWebViewWidget`',
+    '`CefWebViewController` can be reused with a new `CefWebViewWidget`',
     (WidgetTester tester) async {
       Completer<void> pageLoaded = Completer<void>();
 

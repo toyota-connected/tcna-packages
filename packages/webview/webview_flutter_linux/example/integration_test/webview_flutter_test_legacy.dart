@@ -919,7 +919,7 @@ Future<void> main() async {
     });
 
     tearDownAll(() {
-      WebView.platform = SurfaceWebView();
+      WebView.platform = CefWebView();
     });
 
     testWidgets('setAndGetScrollPosition', (WidgetTester tester) async {

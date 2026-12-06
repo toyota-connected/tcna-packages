@@ -67,7 +67,9 @@ class SurfaceCefWebView extends CefWebView {
               // rendering issues on the non hybrid composition
               // CefViewSurface. This switches the WebView to Hybrid
               // Composition when the background color is not 100% opaque.
+              // Color.a needs Flutter 3.27; this package supports 3.22.
               hybridComposition:
+                  // ignore: deprecated_member_use
                   backgroundColor != null && backgroundColor.opacity < 1.0,
               id: params.id,
               viewType: 'plugins.flutter.io/webview',
