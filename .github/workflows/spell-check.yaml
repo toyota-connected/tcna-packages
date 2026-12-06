@@ -23,7 +23,7 @@ on:
 jobs:
 
   spell-check:
-    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/spell_check.yml@61d25935870f12a1f2c23f2a04d5f193c83f4e5d # v1.21.1
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/spell_check.yml@33d441b1f92ff046f1945309a204d9ed039e6fc9 # v2.1.0
     with:
       includes: |
         **/*.md
