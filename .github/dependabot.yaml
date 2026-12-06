@@ -5,6 +5,11 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+  # The composite action's steps are pinned too; "/" covers only workflows.
+  - package-ecosystem: "github-actions"
+    directory: "/.github/actions/flutter-setup"
+    schedule:
+      interval: "daily"
   - package-ecosystem: "pub"
     directory: "/"
     schedule:
