@@ -18,7 +18,7 @@ on:
       - ".github/workflows/ci.yaml"
   push:
     branches:
-      - main
+      - v2.0
     paths:
       # in packages/video_player/video_player_linux
       - "packages/video_player/video_player_linux/pubspec.yaml"

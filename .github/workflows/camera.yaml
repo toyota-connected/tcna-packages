@@ -21,7 +21,7 @@ on:
       - ".github/workflows/ci.yaml"
   push:
     branches:
-      - main
+      - v2.0
     paths:
       # in packages/camera/camera_linux
       - "packages/camera/camera_linux/pubspec.yaml"
