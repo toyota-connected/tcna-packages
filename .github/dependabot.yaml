@@ -10,7 +10,14 @@ updates:
     directory: "/.github/actions/flutter-setup"
     schedule:
       interval: "daily"
+  # One entry per package: there is no pubspec.yaml at the root, and "/" made
+  # every run fail with "/pubspec.yaml not found". The examples are left out;
+  # they follow their package.
   - package-ecosystem: "pub"
-    directory: "/"
+    directories:
+      - "/packages/camera/camera_linux"
+      - "/packages/filament_scene"
+      - "/packages/video_player/video_player_linux"
+      - "/packages/webview/webview_flutter_linux"
     schedule:
       interval: "daily"
