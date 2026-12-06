@@ -6,7 +6,6 @@ import 'package:pigeon/pigeon.dart';
 
 @ConfigurePigeon(PigeonOptions(
   dartOut: 'lib/src/cef_webview.g.dart',
-
   cppOptions: CppOptions(namespace: 'webview_flutter_linux_plugin'),
   cppHeaderOut: 'linux_cpp/messages.g.h',
   cppSourceOut: 'linux_cpp/messages.g.cpp',

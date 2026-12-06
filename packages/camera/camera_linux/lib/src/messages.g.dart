@@ -97,7 +97,6 @@ class PlatformSize {
   }
 }
 
-
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -105,10 +104,10 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is PlatformMediaSettings) {
       buffer.putUint8(129);
       writeValue(buffer, value.encode());
-    } else     if (value is PlatformSize) {
+    } else if (value is PlatformSize) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
-    } else     if (value is PlatformResolutionPreset) {
+    } else if (value is PlatformResolutionPreset) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
     } else {
@@ -119,11 +118,11 @@ class _PigeonCodec extends StandardMessageCodec {
   @override
   Object? readValueOfType(int type, ReadBuffer buffer) {
     switch (type) {
-      case 129: 
+      case 129:
         return PlatformMediaSettings.decode(readValue(buffer)!);
-      case 130: 
+      case 130:
         return PlatformSize.decode(readValue(buffer)!);
-      case 131: 
+      case 131:
         final int? value = readValue(buffer) as int?;
         return value == null ? null : PlatformResolutionPreset.values[value];
       default:
@@ -136,9 +135,11 @@ class CameraApi {
   /// Constructor for [CameraApi].  The [binaryMessenger] named argument is
   /// available for dependency injection.  If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  CameraApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+  CameraApi(
+      {BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
       : __pigeon_binaryMessenger = binaryMessenger,
-        __pigeon_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+        __pigeon_messageChannelSuffix =
+            messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
   final BinaryMessenger? __pigeon_binaryMessenger;
 
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
@@ -147,8 +148,10 @@ class CameraApi {
 
   /// Returns the names of all of the available capture devices.
   Future<List<String?>> getAvailableCameras() async {
-    final String __pigeon_channelName = 'dev.flutter.pigeon.camera_linux.CameraApi.getAvailableCameras$__pigeon_messageChannelSuffix';
-    final BasicMessageChannel<Object?> __pigeon_channel = BasicMessageChannel<Object?>(
+    final String __pigeon_channelName =
+        'dev.flutter.pigeon.camera_linux.CameraApi.getAvailableCameras$__pigeon_messageChannelSuffix';
+    final BasicMessageChannel<Object?> __pigeon_channel =
+        BasicMessageChannel<Object?>(
       __pigeon_channelName,
       pigeonChannelCodec,
       binaryMessenger: __pigeon_binaryMessenger,
@@ -175,14 +178,16 @@ class CameraApi {
 
   /// Creates a camera instance for the given device name and settings.
   Future<int> create(String cameraName, PlatformMediaSettings settings) async {
-    final String __pigeon_channelName = 'dev.flutter.pigeon.camera_linux.CameraApi.create$__pigeon_messageChannelSuffix';
-    final BasicMessageChannel<Object?> __pigeon_channel = BasicMessageChannel<Object?>(
+    final String __pigeon_channelName =
+        'dev.flutter.pigeon.camera_linux.CameraApi.create$__pigeon_messageChannelSuffix';
+    final BasicMessageChannel<Object?> __pigeon_channel =
+        BasicMessageChannel<Object?>(
       __pigeon_channelName,
       pigeonChannelCodec,
       binaryMessenger: __pigeon_binaryMessenger,
     );
-    final List<Object?>? __pigeon_replyList =
-        await __pigeon_channel.send(<Object?>[cameraName, settings]) as List<Object?>?;
+    final List<Object?>? __pigeon_replyList = await __pigeon_channel
+        .send(<Object?>[cameraName, settings]) as List<Object?>?;
     if (__pigeon_replyList == null) {
       throw _createConnectionError(__pigeon_channelName);
     } else if (__pigeon_replyList.length > 1) {
@@ -203,8 +208,10 @@ class CameraApi {
 
   /// Initializes a camera, and returns the size of its preview.
   Future<PlatformSize> initialize(int cameraId) async {
-    final String __pigeon_channelName = 'dev.flutter.pigeon.camera_linux.CameraApi.initialize$__pigeon_messageChannelSuffix';
-    final BasicMessageChannel<Object?> __pigeon_channel = BasicMessageChannel<Object?>(
+    final String __pigeon_channelName =
+        'dev.flutter.pigeon.camera_linux.CameraApi.initialize$__pigeon_messageChannelSuffix';
+    final BasicMessageChannel<Object?> __pigeon_channel =
+        BasicMessageChannel<Object?>(
       __pigeon_channelName,
       pigeonChannelCodec,
       binaryMessenger: __pigeon_binaryMessenger,
@@ -231,8 +238,10 @@ class CameraApi {
 
   /// Disposes a camera that is no longer in use.
   Future<void> dispose(int cameraId) async {
-    final String __pigeon_channelName = 'dev.flutter.pigeon.camera_linux.CameraApi.dispose$__pigeon_messageChannelSuffix';
-    final BasicMessageChannel<Object?> __pigeon_channel = BasicMessageChannel<Object?>(
+    final String __pigeon_channelName =
+        'dev.flutter.pigeon.camera_linux.CameraApi.dispose$__pigeon_messageChannelSuffix';
+    final BasicMessageChannel<Object?> __pigeon_channel =
+        BasicMessageChannel<Object?>(
       __pigeon_channelName,
       pigeonChannelCodec,
       binaryMessenger: __pigeon_binaryMessenger,
@@ -255,8 +264,10 @@ class CameraApi {
   /// Takes a picture with the given camera, and returns the path to the
   /// resulting file.
   Future<String> takePicture(int cameraId) async {
-    final String __pigeon_channelName = 'dev.flutter.pigeon.camera_linux.CameraApi.takePicture$__pigeon_messageChannelSuffix';
-    final BasicMessageChannel<Object?> __pigeon_channel = BasicMessageChannel<Object?>(
+    final String __pigeon_channelName =
+        'dev.flutter.pigeon.camera_linux.CameraApi.takePicture$__pigeon_messageChannelSuffix';
+    final BasicMessageChannel<Object?> __pigeon_channel =
+        BasicMessageChannel<Object?>(
       __pigeon_channelName,
       pigeonChannelCodec,
       binaryMessenger: __pigeon_binaryMessenger,
@@ -283,8 +294,10 @@ class CameraApi {
 
   /// Starts recording video with the given camera.
   Future<void> startVideoRecording(int cameraId) async {
-    final String __pigeon_channelName = 'dev.flutter.pigeon.camera_linux.CameraApi.startVideoRecording$__pigeon_messageChannelSuffix';
-    final BasicMessageChannel<Object?> __pigeon_channel = BasicMessageChannel<Object?>(
+    final String __pigeon_channelName =
+        'dev.flutter.pigeon.camera_linux.CameraApi.startVideoRecording$__pigeon_messageChannelSuffix';
+    final BasicMessageChannel<Object?> __pigeon_channel =
+        BasicMessageChannel<Object?>(
       __pigeon_channelName,
       pigeonChannelCodec,
       binaryMessenger: __pigeon_binaryMessenger,
@@ -307,8 +320,10 @@ class CameraApi {
   /// Finishes recording video with the given camera, and returns the path to
   /// the resulting file.
   Future<String> stopVideoRecording(int cameraId) async {
-    final String __pigeon_channelName = 'dev.flutter.pigeon.camera_linux.CameraApi.stopVideoRecording$__pigeon_messageChannelSuffix';
-    final BasicMessageChannel<Object?> __pigeon_channel = BasicMessageChannel<Object?>(
+    final String __pigeon_channelName =
+        'dev.flutter.pigeon.camera_linux.CameraApi.stopVideoRecording$__pigeon_messageChannelSuffix';
+    final BasicMessageChannel<Object?> __pigeon_channel =
+        BasicMessageChannel<Object?>(
       __pigeon_channelName,
       pigeonChannelCodec,
       binaryMessenger: __pigeon_binaryMessenger,
@@ -335,8 +350,10 @@ class CameraApi {
 
   /// Starts the preview stream for the given camera.
   Future<void> pausePreview(int cameraId) async {
-    final String __pigeon_channelName = 'dev.flutter.pigeon.camera_linux.CameraApi.pausePreview$__pigeon_messageChannelSuffix';
-    final BasicMessageChannel<Object?> __pigeon_channel = BasicMessageChannel<Object?>(
+    final String __pigeon_channelName =
+        'dev.flutter.pigeon.camera_linux.CameraApi.pausePreview$__pigeon_messageChannelSuffix';
+    final BasicMessageChannel<Object?> __pigeon_channel =
+        BasicMessageChannel<Object?>(
       __pigeon_channelName,
       pigeonChannelCodec,
       binaryMessenger: __pigeon_binaryMessenger,
@@ -358,8 +375,10 @@ class CameraApi {
 
   /// Resumes the preview stream for the given camera.
   Future<void> resumePreview(int cameraId) async {
-    final String __pigeon_channelName = 'dev.flutter.pigeon.camera_linux.CameraApi.resumePreview$__pigeon_messageChannelSuffix';
-    final BasicMessageChannel<Object?> __pigeon_channel = BasicMessageChannel<Object?>(
+    final String __pigeon_channelName =
+        'dev.flutter.pigeon.camera_linux.CameraApi.resumePreview$__pigeon_messageChannelSuffix';
+    final BasicMessageChannel<Object?> __pigeon_channel =
+        BasicMessageChannel<Object?>(
       __pigeon_channelName,
       pigeonChannelCodec,
       binaryMessenger: __pigeon_binaryMessenger,

@@ -5,8 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:webview_flutter_linux/src/cef_webview.dart'
-    as cef_webview;
+import 'package:webview_flutter_linux/src/cef_webview.dart' as cef_webview;
 import 'package:webview_flutter_linux/src/cef_webview_api_impls.dart';
 import 'package:webview_flutter_linux/src/instance_manager.dart';
 import 'package:webview_flutter_linux/webview_flutter_linux.dart';
@@ -37,9 +36,9 @@ void main() {
             .fromPlatformWebViewCookieManagerCreationParams(
                 const PlatformWebViewCookieManagerCreationParams());
 
-    final bool hasClearedCookies = await CefWebViewCookieManager(params,
-            cookieManager: mockCookieManager)
-        .clearCookies();
+    final bool hasClearedCookies =
+        await CefWebViewCookieManager(params, cookieManager: mockCookieManager)
+            .clearCookies();
 
     expect(hasClearedCookies, true);
     verify(mockCookieManager.removeAllCookies());
@@ -88,8 +87,7 @@ void main() {
   });
 
   test('setAcceptThirdPartyCookies', () async {
-    final MockCefWebViewController mockController =
-        MockCefWebViewController();
+    final MockCefWebViewController mockController = MockCefWebViewController();
 
     final InstanceManager instanceManager =
         InstanceManager(onWeakReferenceRemoved: (_) {});

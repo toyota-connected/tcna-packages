@@ -452,6 +452,8 @@ class WebView extends View {
 
   /// Sets the background color of this WebView.
   Future<void> setBackgroundColor(Color color) {
+    // Color.toARGB32 needs Flutter 3.27; this package supports 3.22.
+    // ignore: deprecated_member_use
     return api.setBackgroundColorFromInstance(this, color.value);
   }
 

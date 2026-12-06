@@ -8,8 +8,7 @@ import 'dart:ui' as _i4;
 
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:webview_flutter_linux/src/cef_webview.dart' as _i2;
-import 'package:webview_flutter_linux/src/cef_webview_controller.dart'
-    as _i6;
+import 'package:webview_flutter_linux/src/cef_webview_controller.dart' as _i6;
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart'
     as _i3;
 

@@ -14,8 +14,7 @@ import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i13;
 import 'package:webview_flutter_linux/src/cef_proxy.dart' as _i10;
 import 'package:webview_flutter_linux/src/cef_webview.dart' as _i2;
-import 'package:webview_flutter_linux/src/cef_webview_controller.dart'
-    as _i8;
+import 'package:webview_flutter_linux/src/cef_webview_controller.dart' as _i8;
 import 'package:webview_flutter_linux/src/instance_manager.dart' as _i5;
 import 'package:webview_flutter_linux/src/platform_views_service_proxy.dart'
     as _i6;
@@ -888,8 +887,7 @@ class MockCefWebViewController extends _i1.Mock
 /// A class which mocks [CefWebViewProxy].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockCefWebViewProxy extends _i1.Mock
-    implements _i10.CefWebViewProxy {
+class MockCefWebViewProxy extends _i1.Mock implements _i10.CefWebViewProxy {
   @override
   _i2.WebView Function(
       {void Function(

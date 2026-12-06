@@ -5,8 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:webview_flutter_linux/src/cef_webview.dart'
-    as cef_webview;
+import 'package:webview_flutter_linux/src/cef_webview.dart' as cef_webview;
 import 'package:webview_flutter_linux/src/legacy/webview_cef_cookie_manager.dart';
 import 'package:webview_flutter_platform_interface/src/webview_flutter_platform_interface_legacy.dart';
 

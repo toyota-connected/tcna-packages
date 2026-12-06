@@ -30,8 +30,7 @@ class CefWebViewControllerCreationParams
   CefWebViewControllerCreationParams({
     @visibleForTesting this.cefWebViewProxy = const CefWebViewProxy(),
     @visibleForTesting cef_webview.WebStorage? cefWebStorage,
-  })  : cefWebStorage =
-            cefWebStorage ?? cef_webview.WebStorage.instance,
+  })  : cefWebStorage = cefWebStorage ?? cef_webview.WebStorage.instance,
         super();
 
   /// Creates a [CefWebViewControllerCreationParams] instance based on [PlatformWebViewControllerCreationParams].
@@ -45,8 +44,7 @@ class CefWebViewControllerCreationParams
   }) {
     return CefWebViewControllerCreationParams(
       cefWebViewProxy: cefWebViewProxy,
-      cefWebStorage:
-          cefWebStorage ?? cef_webview.WebStorage.instance,
+      cefWebStorage: cefWebStorage ?? cef_webview.WebStorage.instance,
     );
   }
 
@@ -61,8 +59,7 @@ class CefWebViewControllerCreationParams
 }
 
 /// Cef-specific resources that can require permissions.
-class CefWebViewPermissionResourceType
-    extends WebViewPermissionResourceType {
+class CefWebViewPermissionResourceType extends WebViewPermissionResourceType {
   const CefWebViewPermissionResourceType._(super.name);
 
   /// A resource that will allow sysex messages to be sent to or received from
@@ -98,8 +95,8 @@ class CefWebViewController extends PlatformWebViewController {
       params as CefWebViewControllerCreationParams;
 
   /// The native [cef_webview.WebView] being controlled.
-  late final cef_webview.WebView _webView =
-      _cefWebViewParams.cefWebViewProxy.createCefWebView(
+  late final cef_webview.WebView _webView = _cefWebViewParams.cefWebViewProxy
+      .createCefWebView(
           onScrollChanged: withWeakReferenceTo(this,
               (WeakReference<CefWebViewController> weakReference) {
     return (int left, int top, int oldLeft, int oldTop) async {
@@ -152,8 +149,7 @@ class CefWebViewController extends PlatformWebViewController {
         (WeakReference<CefWebViewController> weakReference) {
       return (_, cef_webview.View view,
           cef_webview.CustomViewCallback callback) {
-        final CefWebViewController? webViewController =
-            weakReference.target;
+        final CefWebViewController? webViewController = weakReference.target;
         if (webViewController == null) {
           callback.onCustomViewHidden();
           return;
@@ -248,8 +244,7 @@ class CefWebViewController extends PlatformWebViewController {
                     case cef_webview.PermissionRequest.midiSysex:
                       return CefWebViewPermissionResourceType.midiSysex;
                     case cef_webview.PermissionRequest.protectedMediaId:
-                      return CefWebViewPermissionResourceType
-                          .protectedMediaId;
+                      return CefWebViewPermissionResourceType.protectedMediaId;
                   }
 
                   // Type not supported.
@@ -356,8 +351,7 @@ class CefWebViewController extends PlatformWebViewController {
   /// Defaults to false.
   static Future<void> enableDebugging(
     bool enabled, {
-    @visibleForTesting
-    CefWebViewProxy webViewProxy = const CefWebViewProxy(),
+    @visibleForTesting CefWebViewProxy webViewProxy = const CefWebViewProxy(),
   }) {
     return webViewProxy.setWebContentsDebuggingEnabled(enabled);
   }
@@ -515,12 +509,10 @@ class CefWebViewController extends PlatformWebViewController {
     // When JavaScript channel with the same name exists make sure to remove it
     // before registering the new channel.
     if (_javaScriptChannelParams.containsKey(cefJavaScriptParams.name)) {
-      _webView
-          .removeJavaScriptChannel(cefJavaScriptParams._javaScriptChannel);
+      _webView.removeJavaScriptChannel(cefJavaScriptParams._javaScriptChannel);
     }
 
-    _javaScriptChannelParams[cefJavaScriptParams.name] =
-        cefJavaScriptParams;
+    _javaScriptChannelParams[cefJavaScriptParams.name] = cefJavaScriptParams;
 
     return _webView
         .addJavaScriptChannel(cefJavaScriptParams._javaScriptChannel);
@@ -860,8 +852,7 @@ class CefJavaScriptChannelParams extends JavaScriptChannelParams {
   CefJavaScriptChannelParams({
     required super.name,
     required super.onMessageReceived,
-    @visibleForTesting
-    CefWebViewProxy webViewProxy = const CefWebViewProxy(),
+    @visibleForTesting CefWebViewProxy webViewProxy = const CefWebViewProxy(),
   })  : assert(name.isNotEmpty),
         _javaScriptChannel = webViewProxy.createJavaScriptChannel(
           name,
@@ -885,8 +876,7 @@ class CefJavaScriptChannelParams extends JavaScriptChannelParams {
   /// [JavaScriptChannelParams].
   CefJavaScriptChannelParams.fromJavaScriptChannelParams(
     JavaScriptChannelParams params, {
-    @visibleForTesting
-    CefWebViewProxy webViewProxy = const CefWebViewProxy(),
+    @visibleForTesting CefWebViewProxy webViewProxy = const CefWebViewProxy(),
   }) : this(
           name: params.name,
           onMessageReceived: params.onMessageReceived,
@@ -1019,11 +1009,9 @@ class CefWebViewWidget extends PlatformWebViewWidget {
       onCreatePlatformView: (PlatformViewCreationParams params) {
         return _initCefView(
           params,
-          displayWithHybridComposition:
-              _cefParams.displayWithHybridComposition,
+          displayWithHybridComposition: _cefParams.displayWithHybridComposition,
           platformViewsServiceProxy: _cefParams.platformViewsServiceProxy,
-          view:
-              (_cefParams.controller as CefWebViewController)._webView,
+          view: (_cefParams.controller as CefWebViewController)._webView,
           instanceManager: _cefParams.instanceManager,
           layoutDirection: _cefParams.layoutDirection,
         )
@@ -1428,8 +1416,7 @@ class CefNavigationDelegate extends PlatformNavigationDelegate {
   @Deprecated(
     'This value is not used by `CefWebViewController` and has no effect on the `WebView`.',
   )
-  cef_webview.WebChromeClient get cefWebChromeClient =>
-      _webChromeClient;
+  cef_webview.WebChromeClient get cefWebChromeClient => _webChromeClient;
 
   late final cef_webview.WebViewClient _webViewClient;
 
@@ -1443,8 +1430,7 @@ class CefNavigationDelegate extends PlatformNavigationDelegate {
   /// Gets the native [cef_webview.DownloadListener] that is bridged by this [CefNavigationDelegate].
   ///
   /// Used by the [CefWebViewController] to set the `cef_webview.WebView.setDownloadListener`.
-  cef_webview.DownloadListener get cefDownloadListener =>
-      _downloadListener;
+  cef_webview.DownloadListener get cefDownloadListener => _downloadListener;
 
   PageEventCallback? _onPageFinished;
   PageEventCallback? _onPageStarted;
@@ -1485,15 +1471,16 @@ class CefNavigationDelegate extends PlatformNavigationDelegate {
         uri: Uri.parse(url),
         headers: headers,
       ));
-    } else    returnValue.then((NavigationDecision shouldLoadUrl) {
-      if (shouldLoadUrl == NavigationDecision.navigate) {
-        onLoadRequest(LoadRequestParams(
-          uri: Uri.parse(url),
-          headers: headers,
-        ));
-      }
-    });
-  
+    } else if (returnValue is Future<NavigationDecision>) {
+      returnValue.then((NavigationDecision shouldLoadUrl) {
+        if (shouldLoadUrl == NavigationDecision.navigate) {
+          onLoadRequest(LoadRequestParams(
+            uri: Uri.parse(url),
+            headers: headers,
+          ));
+        }
+      });
+    }
   }
 
   /// Invoked when loading the url after a navigation request is approved.

@@ -85,8 +85,8 @@ class WebView extends StatefulWidget {
 
   /// The WebView platform that's used by this WebView.
   ///
-  /// The default value is [AndroidWebView].
-  static WebViewPlatform platform = AndroidWebView();
+  /// The default value is [CefWebView].
+  static WebViewPlatform platform = CefWebView();
 
   /// If not null invoked once the web view is created.
   final WebViewCreatedCallback? onWebViewCreated;
@@ -684,8 +684,8 @@ class WebViewCookieManager extends WebViewCookieManagerPlatform {
   /// Returns an instance of the cookie manager for the current platform.
   static WebViewCookieManagerPlatform get instance {
     if (WebViewCookieManagerPlatform.instance == null) {
-      if (Platform.isAndroid) {
-        WebViewCookieManagerPlatform.instance = WebViewAndroidCookieManager();
+      if (Platform.isLinux) {
+        WebViewCookieManagerPlatform.instance = WebViewCefCookieManager();
       } else {
         throw AssertionError(
             'This platform is currently unsupported for webview_flutter_linux.');
