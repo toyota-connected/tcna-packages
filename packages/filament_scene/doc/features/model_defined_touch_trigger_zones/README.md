@@ -2,7 +2,7 @@
 
 `filament_scene` package provides a way to define touch trigger zones in your 3D scenes.
 
-This feature allows 3D artists to independently define touch triggers in their 3D models without programmer intervention and associate an "event name" with them. When imported into a `filament_scene` app, the engine will automaticall generate colliders for these zones and trigger events when the user touches them.
+This feature allows 3D artists to independently define touch triggers in their 3D models without programmer intervention and associate an "event name" with them. When imported into a `filament_scene` app, the engine will automatically generate colliders for these zones and trigger events when the user touches them.
 
 ## Usage
 
