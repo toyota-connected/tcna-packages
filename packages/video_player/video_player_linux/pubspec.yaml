@@ -26,7 +26,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   mockito: 5.5.0
-  pigeon: ">=16.0.3 <23.0.0"
+  pigeon: ">=16.0.3 <27.0.0"
 
 topics:
   - video
