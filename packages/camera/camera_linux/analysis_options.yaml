@@ -1,0 +1,10 @@
+analyzer:
+  errors:
+    # Flutter 3.47 deprecated package:flutter/material.dart in favor of the
+    # material_ui package, which needs Flutter 3.47 itself. This package still
+    # supports older Flutter, so it keeps the old import for now. Remove this
+    # line when the minimum Flutter is raised and the imports are migrated; it
+    # hides every other deprecation notice too.
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
