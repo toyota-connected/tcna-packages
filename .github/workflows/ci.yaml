@@ -7,12 +7,10 @@ on:
         description: "Path to the package to check"
         type: string
         required: true
-        default: "packages/filament_scene"
       package-name:
         description: "Name of the package to check"
         type: string
         required: true
-        default: "filament_scene"
 
 jobs:
   install:

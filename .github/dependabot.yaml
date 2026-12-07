@@ -16,7 +16,6 @@ updates:
   - package-ecosystem: "pub"
     directories:
       - "/packages/camera/camera_linux"
-      - "/packages/filament_scene"
       - "/packages/video_player/video_player_linux"
       - "/packages/webview/webview_flutter_linux"
     schedule:
