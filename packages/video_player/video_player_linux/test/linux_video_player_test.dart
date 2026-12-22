@@ -29,7 +29,7 @@ void main() {
     mockApi = MockTestHostVideoPlayerApi();
     TestHostVideoPlayerApi.setup(mockApi);
 
-    when(mockApi.create(any, any, any)).thenReturn(3);
+    when(mockApi.create(any, any, any)).thenAnswer((_) async => 3);
     when(mockApi.getPosition(any)).thenReturn(234);
   });
 
