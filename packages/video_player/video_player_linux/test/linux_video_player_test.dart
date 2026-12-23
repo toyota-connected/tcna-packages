@@ -2,6 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +39,40 @@ void main() {
     test('init', () async {
       await player.init();
       verify(mockApi.initialize());
+    });
+
+    test('init forgets the streams of the players it disposes', () async {
+      // The host may give a player made after init() the id of one it
+      // disposed.  That player needs its own `listen`.
+      const String channel = 'flutter.io/videoPlayer/videoEvents77';
+      int listens = 0;
+      _ambiguate(TestDefaultBinaryMessengerBinding.instance)!
+          .defaultBinaryMessenger
+          .setMockMessageHandler(channel, (ByteData? message) async {
+        if (const StandardMethodCodec().decodeMethodCall(message).method ==
+            'listen') {
+          listens++;
+        }
+        return const StandardMethodCodec().encodeSuccessEnvelope(null);
+      });
+      addTearDown(() => _ambiguate(TestDefaultBinaryMessengerBinding.instance)!
+          .defaultBinaryMessenger
+          .setMockMessageHandler(channel, null));
+
+      // A controller from before the reset, never disposed.
+      final StreamSubscription<VideoEvent> before =
+          player.videoEventsFor(77).listen((_) {}, onError: (_) {});
+      await pumpEventQueue();
+      expect(listens, 1);
+
+      await player.init();
+      final StreamSubscription<VideoEvent> after =
+          player.videoEventsFor(77).listen((_) {}, onError: (_) {});
+      await pumpEventQueue();
+      expect(listens, 2);
+
+      await after.cancel();
+      await before.cancel();
     });
 
     test('dispose', () async {
