@@ -24,7 +24,8 @@ abstract class TestHostVideoPlayerApi {
 
   /// Creates a new instance of the video player.
   /// Returns the textureId of the created player.
-  int create(String? asset, String? uri, Map<String?, String?> httpHeaders);
+  Future<int> create(
+      String? asset, String? uri, Map<String?, String?> httpHeaders);
 
   /// Disposes the video player with the given textureId.
   void dispose(int textureId);
@@ -159,7 +160,8 @@ abstract class TestHostVideoPlayerApi {
           assert(arg_httpHeaders != null,
               'Argument for dev.flutter.pigeon.video_player_linux.LinuxVideoPlayerApi.create was null, expected non-null Map<String?, String?>.');
           try {
-            final int output = api.create(arg_asset, arg_uri, arg_httpHeaders!);
+            final int output =
+                await api.create(arg_asset, arg_uri, arg_httpHeaders!);
             return <Object?>[output];
           } on PlatformException catch (e) {
             return wrapResponse(error: e);

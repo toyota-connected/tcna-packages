@@ -79,7 +79,14 @@ class LinuxVideoPlayer extends VideoPlayerPlatform {
   }
 
   @override
-  Future<void> init() => _api.initialize();
+  Future<void> init() {
+    // The host disposes every player here and may give a later one the id of
+    // one it disposed.  A stream kept from before would then be handed to
+    // the new player with its `listen` already sent, and the host, waiting
+    // for a `listen`, would never report that player ready.
+    _rawStreams.clear();
+    return _api.initialize();
+  }
 
   @override
   Future<int?> createWithOptions(VideoCreationOptions options) async {

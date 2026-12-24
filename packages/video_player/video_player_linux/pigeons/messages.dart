@@ -25,6 +25,10 @@ abstract class LinuxVideoPlayerApi {
 
   /// Creates a new instance of the video player.
   /// Returns the textureId of the created player.
+  ///
+  /// The host answers later: probing the media can take seconds, and the
+  /// platform thread must not wait for it.
+  @async
   int create(String? asset, String? uri, Map<String?, String?> httpHeaders);
 
   /// Disposes the video player with the given textureId.
