@@ -21,7 +21,7 @@ Additional resources specific to the packages repository:
 ### Code review processes and automation
 
 PRs will automatically be assigned to
-[code owners](https://github.com/toypta-connected/packages/blob/main/CODEOWNERS)
+[code owners](https://github.com/toyota-connected/tcna-packages/blob/v3.0/CODEOWNERS)
 for review.
 
 ### Style
