@@ -1,6 +1,6 @@
 name: video_player_linux
 description: Linux implementation of the video_player plugin.
-repository: https://github.com/flutter/packages/tree/main/packages/video_player/video_player_linux
+repository: https://github.com/toyota-connected/tcna-packages/tree/v3.0/packages/video_player/video_player_linux
 issue_tracker: https://github.com/flutter/flutter/issues?q=is%3Aissue+is%3Aopen+label%3A%22p%3A+video_player%22
 version: 2.5.0
 
