@@ -154,7 +154,15 @@ class _CameraExampleHomeState extends State<CameraExampleHome>
           Padding(
             padding: const EdgeInsets.all(5.0),
             child: Row(
-              children: <Widget>[_cameraTogglesRowWidget(), _thumbnailWidget()],
+              children: <Widget>[
+                IconButton(
+                  icon: const Icon(Icons.refresh),
+                  tooltip: 'Look for cameras',
+                  onPressed: _refreshCameras,
+                ),
+                _cameraTogglesRowWidget(),
+                _thumbnailWidget(),
+              ],
             ),
           ),
         ],
@@ -651,6 +659,8 @@ class _CameraExampleHomeState extends State<CameraExampleHome>
         showInSnackBar(
           'Camera error ${cameraController.value.errorDescription}',
         );
+        // Not from inside the controller's own notification.
+        scheduleMicrotask(() => _releaseCamera(cameraController));
       }
     });
 
@@ -697,8 +707,35 @@ class _CameraExampleHomeState extends State<CameraExampleHome>
           _showCameraException(e);
           break;
       }
+      await _releaseCamera(cameraController);
     }
 
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  /// Lets go of a camera that did not start or has gone, such as one that was
+  /// unplugged, and shows which are left to choose from.
+  Future<void> _releaseCamera(CameraController cameraController) async {
+    if (controller != cameraController) {
+      return;
+    }
+    controller = null;
+    if (mounted) {
+      setState(() {});
+    }
+    await cameraController.dispose();
+    await _refreshCameras();
+  }
+
+  /// Asks for the cameras again: they come and go while the app runs.
+  Future<void> _refreshCameras() async {
+    try {
+      _cameras = await availableCameras();
+    } on CameraException catch (e) {
+      _showCameraException(e);
+    }
     if (mounted) {
       setState(() {});
     }
