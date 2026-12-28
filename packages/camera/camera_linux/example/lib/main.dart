@@ -51,6 +51,9 @@ class _CameraExampleHomeState extends State<CameraExampleHome>
   VideoPlayerController? videoController;
   VoidCallback? videoPlayerListener;
   bool enableAudio = true;
+  ResolutionPreset _resolutionPreset = kIsWeb
+      ? ResolutionPreset.max
+      : ResolutionPreset.medium;
   double _minAvailableExposureOffset = 0.0;
   double _maxAvailableExposureOffset = 0.0;
   double _currentExposureOffset = 0.0;
@@ -160,6 +163,7 @@ class _CameraExampleHomeState extends State<CameraExampleHome>
                   tooltip: 'Look for cameras',
                   onPressed: _refreshCameras,
                 ),
+                _resolutionWidget(),
                 _cameraTogglesRowWidget(),
                 _thumbnailWidget(),
               ],
@@ -571,6 +575,31 @@ class _CameraExampleHomeState extends State<CameraExampleHome>
     );
   }
 
+  /// Display a menu of sizes, and the size the camera gives for the one chosen.
+  Widget _resolutionWidget() {
+    final Size? size = controller?.value.previewSize;
+    return Row(
+      children: <Widget>[
+        DropdownButton<ResolutionPreset>(
+          value: _resolutionPreset,
+          onChanged: onResolutionPresetChanged,
+          items: <DropdownMenuItem<ResolutionPreset>>[
+            for (final ResolutionPreset preset in ResolutionPreset.values)
+              DropdownMenuItem<ResolutionPreset>(
+                value: preset,
+                child: Text(preset.name),
+              ),
+          ],
+        ),
+        if (size != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Text('${size.width.toInt()}x${size.height.toInt()}'),
+          ),
+      ],
+    );
+  }
+
   /// Display a row of toggle to select the camera (or a message if no camera is available).
   Widget _cameraTogglesRowWidget() {
     final List<Widget> toggles = <Widget>[];
@@ -638,12 +667,28 @@ class _CameraExampleHomeState extends State<CameraExampleHome>
     }
   }
 
+  /// Opens the camera again in the size chosen: a controller keeps its own.
+  Future<void> onResolutionPresetChanged(ResolutionPreset? preset) async {
+    if (preset == null || preset == _resolutionPreset) {
+      return;
+    }
+    final CameraController? cameraController = controller;
+    controller = null;
+    setState(() {
+      _resolutionPreset = preset;
+    });
+    if (cameraController != null) {
+      await cameraController.dispose();
+      await _initializeCameraController(cameraController.description);
+    }
+  }
+
   Future<void> _initializeCameraController(
     CameraDescription cameraDescription,
   ) async {
     final CameraController cameraController = CameraController(
       cameraDescription,
-      kIsWeb ? ResolutionPreset.max : ResolutionPreset.medium,
+      _resolutionPreset,
       enableAudio: enableAudio,
       imageFormatGroup: ImageFormatGroup.jpeg,
     );
