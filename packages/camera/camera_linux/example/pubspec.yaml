@@ -3,11 +3,12 @@ description: Demonstrates how to use the camera plugin.
 publish_to: none
 
 environment:
-  sdk: ^3.2.0
-  flutter: ">=3.16.0"
+  sdk: ^3.9.0
+  flutter: ">=3.35.0"
 
 dependencies:
-  camera: ^0.11.0+1
+  # The first that passes on the error of a camera that has gone.
+  camera: ^0.11.3+1
   camera_linux:
     path: ../
   flutter:
