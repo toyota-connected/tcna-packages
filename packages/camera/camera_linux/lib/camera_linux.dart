@@ -114,22 +114,50 @@ class CameraLinux extends CameraPlatform {
   Future<List<CameraDescription>> availableCameras() async {
     await _started;
     try {
-      final List<String?> cameras = await _hostApi.getAvailableCameras();
-
-      return cameras.map((String? cameraName) {
+      final List<Object?> cameras;
+      try {
+        cameras = await _hostApi.getCameraDescriptions();
+      } on PlatformException catch (e) {
+        if (e.code != 'channel-error') {
+          rethrow;
+        }
+        // A plugin from before getCameraDescriptions gives only names.
+        return await _camerasByName();
+      }
+      // The native code always gives maps, with a name in each.
+      return cameras.map((Object? entry) {
+        final Map<Object?, Object?> camera = entry! as Map<Object?, Object?>;
         return CameraDescription(
-          // This type is only nullable due to Pigeon limitations, see
-          // https://github.com/flutter/flutter/issues/97848. The native code
-          // will never return null.
-          name: cameraName!,
-          // TODO(stuartmorgan): Implement these; see
-          // https://github.com/flutter/flutter/issues/97540.
-          lensDirection: CameraLensDirection.front,
-          sensorOrientation: 0,
+          name: camera['name']! as String,
+          lensDirection: _lensDirection(camera['lensDirection']),
+          sensorOrientation: camera['sensorOrientation'] as int? ?? 0,
         );
       }).toList();
     } on PlatformException catch (e) {
       throw CameraException(e.code, e.message);
+    }
+  }
+
+  Future<List<CameraDescription>> _camerasByName() async {
+    final List<String?> cameras = await _hostApi.getAvailableCameras();
+    return cameras.map((String? cameraName) {
+      return CameraDescription(
+        name: cameraName!,
+        // That plugin does not say.
+        lensDirection: CameraLensDirection.front,
+        sensorOrientation: 0,
+      );
+    }).toList();
+  }
+
+  static CameraLensDirection _lensDirection(Object? name) {
+    switch (name) {
+      case 'front':
+        return CameraLensDirection.front;
+      case 'back':
+        return CameraLensDirection.back;
+      default:
+        return CameraLensDirection.external;
     }
   }
 
