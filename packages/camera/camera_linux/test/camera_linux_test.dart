@@ -293,6 +293,54 @@ void main() {
       test('Should fetch CameraDescription instances for available cameras',
           () async {
         // Arrange
+        when(mockApi.getCameraDescriptions()).thenAnswer(
+          // As the codec gives them.
+          (_) async => <Object?>[
+            <Object?, Object?>{
+              'name': 'MX Brio (V4L2)',
+              'lensDirection': 'external',
+              'sensorOrientation': 0,
+            },
+            <Object?, Object?>{
+              'name': 'Rear',
+              'lensDirection': 'back',
+              'sensorOrientation': 90,
+            },
+            <Object?, Object?>{
+              'name': 'Cabin',
+              'lensDirection': 'front',
+              'sensorOrientation': 270,
+            },
+            <Object?, Object?>{
+              'name': 'Unknown',
+              'lensDirection': 'sideways',
+            },
+          ],
+        );
+
+        // Act
+        final List<CameraDescription> cameras = await plugin.availableCameras();
+
+        // Assert
+        expect(cameras.map((CameraDescription c) => c.name),
+            <String>['MX Brio (V4L2)', 'Rear', 'Cabin', 'Unknown']);
+        expect(
+            cameras.map((CameraDescription c) => c.lensDirection),
+            <CameraLensDirection>[
+              CameraLensDirection.external,
+              CameraLensDirection.back,
+              CameraLensDirection.front,
+              CameraLensDirection.external,
+            ]);
+        expect(cameras.map((CameraDescription c) => c.sensorOrientation),
+            <int>[0, 90, 270, 0]);
+        verifyNever(mockApi.getAvailableCameras());
+      });
+
+      test('Should fall back to camera names from an older plugin', () async {
+        // Arrange
+        when(mockApi.getCameraDescriptions()).thenAnswer((_) async =>
+            throw PlatformException(code: 'channel-error', message: 'none'));
         final List<String> returnData = <String>[
           'Test 1',
           'Test 2',
@@ -306,9 +354,8 @@ void main() {
         expect(cameras.length, returnData.length);
         for (int i = 0; i < returnData.length; i++) {
           expect(cameras[i].name, returnData[i]);
-          // This value isn't provided by the platform, so is hard-coded to front.
+          // That plugin does not say, so as before.
           expect(cameras[i].lensDirection, CameraLensDirection.front);
-          // This value isn't provided by the platform, so is hard-coded to 0.
           expect(cameras[i].sensorOrientation, 0);
         }
       });
@@ -319,7 +366,7 @@ void main() {
         // Arrange
         const String code = 'TESTING_ERROR_CODE';
         const String message = 'Mock error message used during testing.';
-        when(mockApi.getAvailableCameras()).thenAnswer(
+        when(mockApi.getCameraDescriptions()).thenAnswer(
             (_) async => throw PlatformException(code: code, message: message));
 
         // Act

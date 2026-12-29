@@ -45,6 +45,14 @@ abstract class CameraApi {
   /// Returns the names of all of the available capture devices.
   List<String> getAvailableCameras();
 
+  /// Returns all of the available capture devices, each as a map of `name`,
+  /// `lensDirection` (`front`, `back` or `external`) and `sensorOrientation`
+  /// (degrees).  Maps rather than a class, which would change the codec's ids
+  /// for the types there already, and so what older plugins can read; and
+  /// `Object` rather than `Map`, which this Pigeon casts to a map type the
+  /// codec does not give.
+  List<Object> getCameraDescriptions();
+
   /// Creates a camera instance for the given device name and settings.
   @async
   int create(String cameraName, PlatformMediaSettings settings);

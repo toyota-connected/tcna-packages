@@ -176,6 +176,41 @@ class CameraApi {
     }
   }
 
+  /// Returns all of the available capture devices, each as a map of `name`,
+  /// `lensDirection` (`front`, `back` or `external`) and `sensorOrientation`
+  /// (degrees).  Maps rather than a class, which would change the codec's ids
+  /// for the types there already, and so what older plugins can read; and
+  /// `Object` rather than `Map`, which this Pigeon casts to a map type the
+  /// codec does not give.
+  Future<List<Object?>> getCameraDescriptions() async {
+    final String __pigeon_channelName =
+        'dev.flutter.pigeon.camera_linux.CameraApi.getCameraDescriptions$__pigeon_messageChannelSuffix';
+    final BasicMessageChannel<Object?> __pigeon_channel =
+        BasicMessageChannel<Object?>(
+      __pigeon_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: __pigeon_binaryMessenger,
+    );
+    final List<Object?>? __pigeon_replyList =
+        await __pigeon_channel.send(null) as List<Object?>?;
+    if (__pigeon_replyList == null) {
+      throw _createConnectionError(__pigeon_channelName);
+    } else if (__pigeon_replyList.length > 1) {
+      throw PlatformException(
+        code: __pigeon_replyList[0]! as String,
+        message: __pigeon_replyList[1] as String?,
+        details: __pigeon_replyList[2],
+      );
+    } else if (__pigeon_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (__pigeon_replyList[0] as List<Object?>?)!.cast<Object?>();
+    }
+  }
+
   /// Creates a camera instance for the given device name and settings.
   Future<int> create(String cameraName, PlatformMediaSettings settings) async {
     final String __pigeon_channelName =

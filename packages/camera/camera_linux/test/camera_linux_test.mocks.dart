@@ -47,6 +47,16 @@ class MockCameraApi extends _i1.Mock implements _i2.CameraApi {
       ) as _i3.Future<List<String?>>);
 
   @override
+  _i3.Future<List<Object?>> getCameraDescriptions() => (super.noSuchMethod(
+        Invocation.method(
+          #getCameraDescriptions,
+          [],
+        ),
+        returnValue: _i3.Future<List<Object?>>.value(<Object?>[]),
+        returnValueForMissingStub: _i3.Future<List<Object?>>.value(<Object?>[]),
+      ) as _i3.Future<List<Object?>>);
+
+  @override
   _i3.Future<int> create(
     String? cameraName,
     _i2.PlatformMediaSettings? settings,
