@@ -547,24 +547,56 @@ void main() {
             throwsA(isA<UnimplementedError>()));
       });
 
-      test('Should get the max zoom level', () async {
-        // Act
-        final double maxZoomLevel = await plugin.getMaxZoomLevel(cameraId);
+      test('Should get the zoom levels from the plugin', () async {
+        // Arrange
+        when(mockApi.getMinZoomLevel(cameraId)).thenAnswer((_) async => 1.0);
+        when(mockApi.getMaxZoomLevel(cameraId)).thenAnswer((_) async => 4.0);
 
-        // Assert
-        expect(maxZoomLevel, 1.0);
+        // Act and assert
+        expect(await plugin.getMinZoomLevel(cameraId), 1.0);
+        expect(await plugin.getMaxZoomLevel(cameraId), 4.0);
       });
 
-      test('Should get the min zoom level', () async {
+      test('Should set the zoom level with the plugin', () async {
         // Act
-        final double maxZoomLevel = await plugin.getMinZoomLevel(cameraId);
+        await plugin.setZoomLevel(cameraId, 2.5);
 
         // Assert
-        expect(maxZoomLevel, 1.0);
+        final VerificationResult verification =
+            verify(mockApi.setZoomLevel(captureAny, captureAny));
+        expect(verification.captured, <Object>[cameraId, 2.5]);
       });
 
-      test('Should throw UnimplementedError when zoom level is set', () async {
-        // Act
+      test('Should throw CameraException when the zoom level is refused',
+          () async {
+        // Arrange
+        when(mockApi.setZoomLevel(cameraId, 9.0)).thenAnswer((_) async =>
+            throw PlatformException(
+                code: 'ZOOM_ERROR',
+                message: 'Zoom level 9 is not from 1 to 4.'));
+
+        // Act and assert
+        expect(
+          () => plugin.setZoomLevel(cameraId, 9.0),
+          throwsA(isA<CameraException>()
+              .having((CameraException e) => e.code, 'code', 'ZOOM_ERROR')),
+        );
+      });
+
+      test('Should take no zoom from an older plugin', () async {
+        // Arrange
+        final PlatformException none =
+            PlatformException(code: 'channel-error', message: 'none');
+        when(mockApi.getMinZoomLevel(cameraId))
+            .thenAnswer((_) async => throw none);
+        when(mockApi.getMaxZoomLevel(cameraId))
+            .thenAnswer((_) async => throw none);
+        when(mockApi.setZoomLevel(cameraId, 2.0))
+            .thenAnswer((_) async => throw none);
+
+        // Act and assert
+        expect(await plugin.getMinZoomLevel(cameraId), 1.0);
+        expect(await plugin.getMaxZoomLevel(cameraId), 1.0);
         expect(
           () => plugin.setZoomLevel(cameraId, 2.0),
           throwsA(isA<UnimplementedError>()),
@@ -576,7 +608,8 @@ void main() {
           () async {
         // Act
         expect(
-          () => plugin.setZoomLevel(cameraId, 2.0),
+          () => plugin.lockCaptureOrientation(
+              cameraId, DeviceOrientation.portraitUp),
           throwsA(isA<UnimplementedError>()),
         );
       });
