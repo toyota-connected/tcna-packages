@@ -26,6 +26,20 @@ class CameraLinux extends CameraPlatform {
   /// Interface for calling host-side code.
   final CameraApi _hostApi;
 
+  static const MethodChannel _lifecycle =
+      MethodChannel('camera_linux/lifecycle');
+
+  /// Tells the plugin, once, that this Dart code has started.  After a hot
+  /// restart it disposes of the cameras the code before made.  A plugin from
+  /// before this does not know the channel, and nothing changes.
+  late final Future<void> _started = () async {
+    try {
+      await _lifecycle.invokeMethod<void>('start');
+    } on MissingPluginException {
+      // An older plugin.
+    }
+  }();
+
   /// Camera specific method channels to allow communicating with specific cameras.
   final Map<int, MethodChannel> _cameraChannels = <int, MethodChannel>{};
 
@@ -98,6 +112,7 @@ class CameraLinux extends CameraPlatform {
 
   @override
   Future<List<CameraDescription>> availableCameras() async {
+    await _started;
     try {
       final List<String?> cameras = await _hostApi.getAvailableCameras();
 
@@ -136,6 +151,7 @@ class CameraLinux extends CameraPlatform {
     CameraDescription cameraDescription,
     MediaSettings? mediaSettings,
   ) async {
+    await _started;
     try {
       // If resolutionPreset is not specified, plugin selects the highest resolution possible.
       return await _hostApi.create(
