@@ -47,15 +47,15 @@ class CameraLinux extends CameraPlatform {
   @override
   bool supportsImageStreaming() => true;
 
-  static const _channel = EventChannel('camera_linux/image_stream');
-
   @override
   Stream<CameraImageData> onStreamedFrameAvailable(
     int cameraId, {
     CameraImageStreamOptions? options,
   }) {
-    return _channel.receiveBroadcastStream(
-        {'cameraId': cameraId}).map<CameraImageData>(_decodeCameraImageData);
+    // Each camera has a channel of its own, so cameras can stream at once.
+    return EventChannel('camera_linux/image_stream/$cameraId')
+        .receiveBroadcastStream()
+        .map<CameraImageData>(_decodeCameraImageData);
   }
 
   CameraImageData _decodeCameraImageData(dynamic event) {
