@@ -398,22 +398,39 @@ class CameraLinux extends CameraPlatform {
 
   @override
   Future<double> getMinZoomLevel(int cameraId) async {
-    // TODO(jokerttu): Implement zoom level support, https://github.com/flutter/flutter/issues/97537.
-    // Value is returned to support existing implementations.
-    return 1.0;
+    try {
+      return await _hostApi.getMinZoomLevel(cameraId);
+    } on PlatformException catch (e) {
+      if (e.code == 'channel-error') {
+        // A plugin from before zoom: none.
+        return 1.0;
+      }
+      throw CameraException(e.code, e.message);
+    }
   }
 
   @override
   Future<double> getMaxZoomLevel(int cameraId) async {
-    // TODO(jokerttu): Implement zoom level support, https://github.com/flutter/flutter/issues/97537.
-    // Value is returned to support existing implementations.
-    return 1.0;
+    try {
+      return await _hostApi.getMaxZoomLevel(cameraId);
+    } on PlatformException catch (e) {
+      if (e.code == 'channel-error') {
+        return 1.0;
+      }
+      throw CameraException(e.code, e.message);
+    }
   }
 
   @override
   Future<void> setZoomLevel(int cameraId, double zoom) async {
-    // TODO(jokerttu): Implement zoom level support, https://github.com/flutter/flutter/issues/97537.
-    throw UnimplementedError('setZoomLevel() is not implemented.');
+    try {
+      await _hostApi.setZoomLevel(cameraId, zoom);
+    } on PlatformException catch (e) {
+      if (e.code == 'channel-error') {
+        throw UnimplementedError('setZoomLevel() is not implemented.');
+      }
+      throw CameraException(e.code, e.message);
+    }
   }
 
   @override

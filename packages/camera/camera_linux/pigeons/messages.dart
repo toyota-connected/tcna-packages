@@ -85,4 +85,14 @@ abstract class CameraApi {
   /// Resumes the preview stream for the given camera.
   @async
   void resumePreview(int cameraId);
+
+  /// The least zoom level the given camera takes: 1.0, no zoom.
+  double getMinZoomLevel(int cameraId);
+
+  /// The most zoom level the given camera takes: 1.0 if it has no zoom.
+  double getMaxZoomLevel(int cameraId);
+
+  /// Zooms the given camera to a level from getMinZoomLevel to
+  /// getMaxZoomLevel.
+  void setZoomLevel(int cameraId, double zoom);
 }

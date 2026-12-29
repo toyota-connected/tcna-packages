@@ -181,4 +181,41 @@ class MockCameraApi extends _i1.Mock implements _i2.CameraApi {
         returnValue: _i3.Future<void>.value(),
         returnValueForMissingStub: _i3.Future<void>.value(),
       ) as _i3.Future<void>);
+
+  @override
+  _i3.Future<double> getMinZoomLevel(int? cameraId) => (super.noSuchMethod(
+        Invocation.method(
+          #getMinZoomLevel,
+          [cameraId],
+        ),
+        returnValue: _i3.Future<double>.value(0.0),
+        returnValueForMissingStub: _i3.Future<double>.value(0.0),
+      ) as _i3.Future<double>);
+
+  @override
+  _i3.Future<double> getMaxZoomLevel(int? cameraId) => (super.noSuchMethod(
+        Invocation.method(
+          #getMaxZoomLevel,
+          [cameraId],
+        ),
+        returnValue: _i3.Future<double>.value(0.0),
+        returnValueForMissingStub: _i3.Future<double>.value(0.0),
+      ) as _i3.Future<double>);
+
+  @override
+  _i3.Future<void> setZoomLevel(
+    int? cameraId,
+    double? zoom,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #setZoomLevel,
+          [
+            cameraId,
+            zoom,
+          ],
+        ),
+        returnValue: _i3.Future<void>.value(),
+        returnValueForMissingStub: _i3.Future<void>.value(),
+      ) as _i3.Future<void>);
 }
