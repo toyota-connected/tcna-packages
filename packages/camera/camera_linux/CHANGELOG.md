@@ -1,3 +1,13 @@
+## 0.2.0
+
+* Needs `camera_pipewire` from ivi-homescreen-plugins v3.1.0 for the image stream. With an older one it stays empty.
+* Gives each camera an image stream of its own, so two cameras can stream at once.
+* Adds zoom.
+* Adds exposure mode and offset, and focus mode.
+* Takes each camera's lens direction and sensor orientation from the plugin. Every camera was a front camera.
+* Lets go of the cameras from before a hot restart.
+* Moves the example to `camera` 0.11.3+1. It has a menu for the size, shows when a camera is lost, and can look for cameras again.
+
 ## 0.1.0
 
 * Initial release
