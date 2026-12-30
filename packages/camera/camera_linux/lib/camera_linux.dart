@@ -343,8 +343,15 @@ class CameraLinux extends CameraPlatform {
 
   @override
   Future<void> setExposureMode(int cameraId, ExposureMode mode) async {
-    // TODO(jokerttu): Implement explosure mode support, https://github.com/flutter/flutter/issues/97537.
-    throw UnimplementedError('setExposureMode() is not implemented.');
+    try {
+      await _hostApi.setExposureLocked(cameraId, mode == ExposureMode.locked);
+    } on PlatformException catch (e) {
+      if (e.code == 'channel-error') {
+        // A plugin from before exposure control.
+        throw UnimplementedError('setExposureMode() is not implemented.');
+      }
+      throw CameraException(e.code, e.message);
+    }
   }
 
   @override
@@ -357,35 +364,62 @@ class CameraLinux extends CameraPlatform {
 
   @override
   Future<double> getMinExposureOffset(int cameraId) async {
-    // TODO(jokerttu): Implement exposure control support, https://github.com/flutter/flutter/issues/97537.
-    // Value is returned to support existing implementations.
-    return 0.0;
+    try {
+      return await _hostApi.getMinExposureOffset(cameraId);
+    } on PlatformException catch (e) {
+      if (e.code == 'channel-error') {
+        return 0.0;
+      }
+      throw CameraException(e.code, e.message);
+    }
   }
 
   @override
   Future<double> getMaxExposureOffset(int cameraId) async {
-    // TODO(jokerttu): Implement exposure control support, https://github.com/flutter/flutter/issues/97537.
-    // Value is returned to support existing implementations.
-    return 0.0;
+    try {
+      return await _hostApi.getMaxExposureOffset(cameraId);
+    } on PlatformException catch (e) {
+      if (e.code == 'channel-error') {
+        return 0.0;
+      }
+      throw CameraException(e.code, e.message);
+    }
   }
 
   @override
   Future<double> getExposureOffsetStepSize(int cameraId) async {
-    // TODO(jokerttu): Implement exposure control support, https://github.com/flutter/flutter/issues/97537.
-    // Value is returned to support existing implementations.
-    return 1.0;
+    try {
+      return await _hostApi.getExposureOffsetStepSize(cameraId);
+    } on PlatformException catch (e) {
+      if (e.code == 'channel-error') {
+        return 0.0;
+      }
+      throw CameraException(e.code, e.message);
+    }
   }
 
   @override
   Future<double> setExposureOffset(int cameraId, double offset) async {
-    // TODO(jokerttu): Implement exposure control support, https://github.com/flutter/flutter/issues/97537.
-    throw UnimplementedError('setExposureOffset() is not implemented.');
+    try {
+      return await _hostApi.setExposureOffset(cameraId, offset);
+    } on PlatformException catch (e) {
+      if (e.code == 'channel-error') {
+        throw UnimplementedError('setExposureOffset() is not implemented.');
+      }
+      throw CameraException(e.code, e.message);
+    }
   }
 
   @override
   Future<void> setFocusMode(int cameraId, FocusMode mode) async {
-    // TODO(jokerttu): Implement focus mode support, https://github.com/flutter/flutter/issues/97537.
-    throw UnimplementedError('setFocusMode() is not implemented.');
+    try {
+      await _hostApi.setFocusLocked(cameraId, mode == FocusMode.locked);
+    } on PlatformException catch (e) {
+      if (e.code == 'channel-error') {
+        throw UnimplementedError('setFocusMode() is not implemented.');
+      }
+      throw CameraException(e.code, e.message);
+    }
   }
 
   @override
