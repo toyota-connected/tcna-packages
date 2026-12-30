@@ -95,4 +95,26 @@ abstract class CameraApi {
   /// Zooms the given camera to a level from getMinZoomLevel to
   /// getMaxZoomLevel.
   void setZoomLevel(int cameraId, double zoom);
+
+  /// Lets the given camera choose its exposure, or keeps the one it has.
+  void setExposureLocked(int cameraId, bool locked);
+
+  /// The least exposure offset the given camera takes, in EV: 0.0 if it
+  /// takes none.
+  double getMinExposureOffset(int cameraId);
+
+  /// The most exposure offset the given camera takes, in EV: 0.0 if it takes
+  /// none.
+  double getMaxExposureOffset(int cameraId);
+
+  /// The step between the given camera's exposure offsets, in EV: 0.0 if it
+  /// takes none.
+  double getExposureOffsetStepSize(int cameraId);
+
+  /// Sets the given camera's exposure offset, in EV, and gives the offset set:
+  /// the nearest step.
+  double setExposureOffset(int cameraId, double offset);
+
+  /// Lets the given camera focus by itself, or keeps the focus it has.
+  void setFocusLocked(int cameraId, bool locked);
 }

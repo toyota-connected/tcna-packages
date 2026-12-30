@@ -458,13 +458,16 @@ void main() {
         );
       });
 
-      test('Should throw UnimplementedError when exposure mode is set',
-          () async {
+      test('Should set the exposure mode with the plugin', () async {
         // Act
+        await plugin.setExposureMode(cameraId, ExposureMode.locked);
+        await plugin.setExposureMode(cameraId, ExposureMode.auto);
+
+        // Assert
+        final VerificationResult verification =
+            verify(mockApi.setExposureLocked(captureAny, captureAny));
         expect(
-          () => plugin.setExposureMode(cameraId, ExposureMode.auto),
-          throwsA(isA<UnimplementedError>()),
-        );
+            verification.captured, <Object>[cameraId, true, cameraId, false]);
       });
 
       test('Should throw UnsupportedError when exposure point is set',
@@ -476,56 +479,100 @@ void main() {
         );
       });
 
-      test('Should get the min exposure offset', () async {
-        // Act
-        final double minExposureOffset =
-            await plugin.getMinExposureOffset(cameraId);
+      test('Should get the exposure offsets from the plugin', () async {
+        // Arrange
+        when(mockApi.getMinExposureOffset(cameraId))
+            .thenAnswer((_) async => -2.0);
+        when(mockApi.getMaxExposureOffset(cameraId))
+            .thenAnswer((_) async => 2.0);
+        when(mockApi.getExposureOffsetStepSize(cameraId))
+            .thenAnswer((_) async => 1.0 / 3.0);
 
-        // Assert
-        expect(minExposureOffset, 0.0);
+        // Act and assert
+        expect(await plugin.getMinExposureOffset(cameraId), -2.0);
+        expect(await plugin.getMaxExposureOffset(cameraId), 2.0);
+        expect(await plugin.getExposureOffsetStepSize(cameraId), 1.0 / 3.0);
       });
 
-      test('Should get the max exposure offset', () async {
-        // Act
-        final double maxExposureOffset =
-            await plugin.getMaxExposureOffset(cameraId);
+      test('Should set the exposure offset with the plugin', () async {
+        // Arrange
+        when(mockApi.setExposureOffset(cameraId, 0.3))
+            .thenAnswer((_) async => 1.0 / 3.0);
 
-        // Assert
-        expect(maxExposureOffset, 0.0);
+        // Act and assert
+        expect(await plugin.setExposureOffset(cameraId, 0.3), 1.0 / 3.0);
       });
 
-      test('Should get the exposure offset step size', () async {
-        // Act
-        final double stepSize =
-            await plugin.getExposureOffsetStepSize(cameraId);
-
-        // Assert
-        expect(stepSize, 1.0);
-      });
-
-      test('Should throw UnimplementedError when exposure offset is set',
+      test('Should throw CameraException when the exposure offset is refused',
           () async {
+        // Arrange
+        when(mockApi.setExposureOffset(cameraId, 1.0))
+            .thenAnswer((_) async => throw PlatformException(
+                code: 'EXPOSURE_OFFSET_ERROR',
+                message: 'This camera takes an exposure offset only with its '
+                    'exposure locked.'));
+
+        // Act and assert
+        expect(
+          () => plugin.setExposureOffset(cameraId, 1.0),
+          throwsA(isA<CameraException>().having(
+              (CameraException e) => e.code, 'code', 'EXPOSURE_OFFSET_ERROR')),
+        );
+      });
+
+      test('Should set the focus mode with the plugin', () async {
         // Act
+        await plugin.setFocusMode(cameraId, FocusMode.locked);
+        await plugin.setFocusMode(cameraId, FocusMode.auto);
+
+        // Assert
+        final VerificationResult verification =
+            verify(mockApi.setFocusLocked(captureAny, captureAny));
+        expect(
+            verification.captured, <Object>[cameraId, true, cameraId, false]);
+      });
+
+      test('Should throw UnsupportedError when focus point is set', () async {
+        // Act
+        expect(
+          () => plugin.setFocusPoint(cameraId, null),
+          throwsA(isA<UnsupportedError>()),
+        );
+      });
+
+      test('Should take no exposure or focus control from an older plugin',
+          () async {
+        // Arrange
+        final PlatformException none =
+            PlatformException(code: 'channel-error', message: 'none');
+        when(mockApi.setExposureLocked(cameraId, true))
+            .thenAnswer((_) async => throw none);
+        when(mockApi.getMinExposureOffset(cameraId))
+            .thenAnswer((_) async => throw none);
+        when(mockApi.getMaxExposureOffset(cameraId))
+            .thenAnswer((_) async => throw none);
+        when(mockApi.getExposureOffsetStepSize(cameraId))
+            .thenAnswer((_) async => throw none);
+        when(mockApi.setExposureOffset(cameraId, 0.5))
+            .thenAnswer((_) async => throw none);
+        when(mockApi.setFocusLocked(cameraId, true))
+            .thenAnswer((_) async => throw none);
+
+        // Act and assert
+        expect(
+          () => plugin.setExposureMode(cameraId, ExposureMode.locked),
+          throwsA(isA<UnimplementedError>()),
+        );
+        expect(await plugin.getMinExposureOffset(cameraId), 0.0);
+        expect(await plugin.getMaxExposureOffset(cameraId), 0.0);
+        expect(await plugin.getExposureOffsetStepSize(cameraId), 0.0);
         expect(
           () => plugin.setExposureOffset(cameraId, 0.5),
           throwsA(isA<UnimplementedError>()),
         );
-      });
-
-      test('Should throw UnimplementedError when focus mode is set', () async {
-        // Act
         expect(
-          () => plugin.setFocusMode(cameraId, FocusMode.auto),
+          () => plugin.setFocusMode(cameraId, FocusMode.locked),
           throwsA(isA<UnimplementedError>()),
-        );
-      });
-
-      test('Should throw UnsupportedError when exposure point is set',
-          () async {
-        // Act
-        expect(
-          () => plugin.setFocusMode(cameraId, FocusMode.auto),
-          throwsA(isA<UnsupportedError>()),
         );
       });
 

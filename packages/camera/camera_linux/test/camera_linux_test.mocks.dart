@@ -218,4 +218,100 @@ class MockCameraApi extends _i1.Mock implements _i2.CameraApi {
         returnValue: _i3.Future<void>.value(),
         returnValueForMissingStub: _i3.Future<void>.value(),
       ) as _i3.Future<void>);
+
+  @override
+  _i3.Future<void> setExposureLocked(
+    int? cameraId,
+    bool? locked,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #setExposureLocked,
+          [
+            cameraId,
+            locked,
+          ],
+        ),
+        returnValue: _i3.Future<void>.value(),
+        returnValueForMissingStub: _i3.Future<void>.value(),
+      ) as _i3.Future<void>);
+
+  @override
+  _i3.Future<double> getMinExposureOffset(
+    int? cameraId,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #getMinExposureOffset,
+          [
+            cameraId,
+          ],
+        ),
+        returnValue: _i3.Future<double>.value(0.0),
+        returnValueForMissingStub: _i3.Future<double>.value(0.0),
+      ) as _i3.Future<double>);
+
+  @override
+  _i3.Future<double> getMaxExposureOffset(
+    int? cameraId,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #getMaxExposureOffset,
+          [
+            cameraId,
+          ],
+        ),
+        returnValue: _i3.Future<double>.value(0.0),
+        returnValueForMissingStub: _i3.Future<double>.value(0.0),
+      ) as _i3.Future<double>);
+
+  @override
+  _i3.Future<double> getExposureOffsetStepSize(
+    int? cameraId,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #getExposureOffsetStepSize,
+          [
+            cameraId,
+          ],
+        ),
+        returnValue: _i3.Future<double>.value(0.0),
+        returnValueForMissingStub: _i3.Future<double>.value(0.0),
+      ) as _i3.Future<double>);
+
+  @override
+  _i3.Future<double> setExposureOffset(
+    int? cameraId,
+    double? offset,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #setExposureOffset,
+          [
+            cameraId,
+            offset,
+          ],
+        ),
+        returnValue: _i3.Future<double>.value(0.0),
+        returnValueForMissingStub: _i3.Future<double>.value(0.0),
+      ) as _i3.Future<double>);
+
+  @override
+  _i3.Future<void> setFocusLocked(
+    int? cameraId,
+    bool? locked,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #setFocusLocked,
+          [
+            cameraId,
+            locked,
+          ],
+        ),
+        returnValue: _i3.Future<void>.value(),
+        returnValueForMissingStub: _i3.Future<void>.value(),
+      ) as _i3.Future<void>);
 }
