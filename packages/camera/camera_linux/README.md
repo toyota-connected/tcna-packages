@@ -10,40 +10,53 @@ See [missing implementations and limitations](#missing-features-on-the-linux-pla
 ### Depend on the package
 
 This package is not an [endorsed][endorsed-federated-plugin]
-implementation of the [`camera`][camera] plugin, so in addition to depending
-on [`camera`][camera] you'll need to
-[add `camera_linux` to your pubspec.yaml explicitly][install].
+implementation of the [`camera`][camera] plugin, and it is not on pub.dev. In
+addition to depending on [`camera`][camera], add `camera_linux` to your
+pubspec.yaml:
+
+```yaml
+dependencies:
+  camera: ^0.11.3+1
+  camera_linux:
+    git:
+      url: https://github.com/toyota-connected/tcna-packages.git
+      ref: v3.1.0
+      path: packages/camera/camera_linux
+```
+
 Once you do, you can use the [`camera`][camera] APIs as you normally would.
+`camera` 0.11.3+1 is the first that passes on the error of a camera that has
+gone.
+
+### The plugin on the host
+
+The app runs in [ivi-homescreen][ivi-homescreen], built with the
+[`camera_pipewire`][camera-pipewire] plugin (`-DBUILD_PLUGIN_CAMERA_PIPEWIRE=ON`).
+Use ivi-homescreen-plugins v3.1.0 or later. With an older one the image stream
+stays empty, and nothing is logged; there is no zoom, exposure or focus control,
+and every camera is taken as a front one.
+
+Which sizes, formats and controls there are depends on the camera; see the
+[README of `camera_pipewire`][camera-pipewire].
+
+## What works
+
+- Finding cameras, with their lens direction and sensor orientation. A camera is
+  `external` unless libcamera knows where it is, so USB cameras are.
+- The preview, in the size of the `ResolutionPreset`, and pausing it.
+- Taking a picture.
+- The image stream, from several cameras at once.
+- Zoom, exposure mode and offset, and focus mode, for cameras that have the
+  controls. The exposure offset can be set only while the exposure is locked.
 
 ## Missing features on the Linux platform
 
-### Device orientation
-
-Device orientation detection is not yet implemented.
-
-### Pause and Resume video recording
-
-Pausing and resuming the video recording is not yet supported.
-
-### Exposure mode, point and offset
-
-Support for exposure mode and offset is not yet implemented.
-
-Exposure points are not supported yet.
-
-### Focus mode and point
-
-Support for focus mode and point is not yet implemented.
-
-### Flash mode
-
-Support for flash mode is not yet implemented.
-
-Focus points are not yet supported.
-
-### Streaming of frames
-
-Support for image streaming is not yet implemented.
+- Recording a video. `startVideoRecording` and `stopVideoRecording` fail with
+  the error `not_implemented`; pausing and resuming throw an `UnsupportedError`.
+- Exposure points and focus points, which throw an `UnsupportedError`.
+- Flash modes, and locking the capture orientation, which throw an
+  `UnimplementedError`.
+- Detecting the device's orientation. It is always `landscapeRight`.
 
 ## Error handling
 
@@ -55,4 +68,6 @@ disposing of the camera is the only way to reset the situation.
 <!-- Links -->
 
 [camera]: https://pub.dev/packages/camera
+[camera-pipewire]: https://github.com/toyota-connected/ivi-homescreen-plugins/blob/v3.0/plugins/camera_pipewire/README.md
 [endorsed-federated-plugin]: https://flutter.dev/to/endorsed-federated-plugin
+[ivi-homescreen]: https://github.com/toyota-connected/ivi-homescreen
