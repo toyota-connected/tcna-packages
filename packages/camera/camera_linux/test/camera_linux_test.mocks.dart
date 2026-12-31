@@ -314,4 +314,53 @@ class MockCameraApi extends _i1.Mock implements _i2.CameraApi {
         returnValue: _i3.Future<void>.value(),
         returnValueForMissingStub: _i3.Future<void>.value(),
       ) as _i3.Future<void>);
+
+  @override
+  _i3.Future<void> lockCaptureOrientation(
+    int? cameraId,
+    String? orientation,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #lockCaptureOrientation,
+          [
+            cameraId,
+            orientation,
+          ],
+        ),
+        returnValue: _i3.Future<void>.value(),
+        returnValueForMissingStub: _i3.Future<void>.value(),
+      ) as _i3.Future<void>);
+
+  @override
+  _i3.Future<void> unlockCaptureOrientation(
+    int? cameraId,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #unlockCaptureOrientation,
+          [
+            cameraId,
+          ],
+        ),
+        returnValue: _i3.Future<void>.value(),
+        returnValueForMissingStub: _i3.Future<void>.value(),
+      ) as _i3.Future<void>);
+
+  @override
+  _i3.Future<void> setFlashMode(
+    int? cameraId,
+    String? mode,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #setFlashMode,
+          [
+            cameraId,
+            mode,
+          ],
+        ),
+        returnValue: _i3.Future<void>.value(),
+        returnValueForMissingStub: _i3.Future<void>.value(),
+      ) as _i3.Future<void>);
 }

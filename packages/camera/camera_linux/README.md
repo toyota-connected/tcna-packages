@@ -48,15 +48,18 @@ Which sizes, formats and controls there are depends on the camera; see the
 - The image stream, from several cameras at once.
 - Zoom, exposure mode and offset, and focus mode, for cameras that have the
   controls. The exposure offset can be set only while the exposure is locked.
+- Flash modes, for back cameras on a device with a flash LED.
+- Locking the capture orientation, which turns the pictures.
 
 ## Missing features on the Linux platform
 
 - Recording a video. `startVideoRecording` and `stopVideoRecording` fail with
   the error `not_implemented`; pausing and resuming throw an `UnsupportedError`.
 - Exposure points and focus points, which throw an `UnsupportedError`.
-- Flash modes, and locking the capture orientation, which throw an
-  `UnimplementedError`.
-- Detecting the device's orientation. It is always `landscapeRight`.
+- Detecting the device's orientation. `value.deviceOrientation` is always
+  `landscapeRight`, so give `lockCaptureOrientation` an orientation on a phone:
+  without one it locks to that.
+- Turning the preview for the device's orientation. Pictures are turned.
 
 ## Error handling
 

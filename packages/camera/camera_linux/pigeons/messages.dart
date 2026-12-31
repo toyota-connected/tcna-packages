@@ -117,4 +117,15 @@ abstract class CameraApi {
 
   /// Lets the given camera focus by itself, or keeps the focus it has.
   void setFocusLocked(int cameraId, bool locked);
+
+  /// Turns the given camera's pictures as for a device held in an
+  /// orientation, by the name of its DeviceOrientation, whatever way it is
+  /// held.  A String rather than an enum, which would change the codec's ids.
+  void lockCaptureOrientation(int cameraId, String orientation);
+
+  /// Turns the given camera's pictures the way the device is held again.
+  void unlockCaptureOrientation(int cameraId);
+
+  /// Sets the given camera's flash, by the name of its FlashMode.
+  void setFlashMode(int cameraId, String mode);
 }
