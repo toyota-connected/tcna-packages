@@ -279,14 +279,30 @@ class CameraLinux extends CameraPlatform {
     int cameraId,
     DeviceOrientation orientation,
   ) async {
-    // TODO(jokerttu): Implement lock capture orientation feature, https://github.com/flutter/flutter/issues/97540.
-    throw UnimplementedError('lockCaptureOrientation() is not implemented.');
+    try {
+      await _hostApi.lockCaptureOrientation(cameraId, orientation.name);
+    } on PlatformException catch (e) {
+      if (e.code == 'channel-error') {
+        // A plugin from before flash and capture orientation.
+        throw UnimplementedError(
+            'lockCaptureOrientation() is not implemented.');
+      }
+      throw CameraException(e.code, e.message);
+    }
   }
 
   @override
   Future<void> unlockCaptureOrientation(int cameraId) async {
-    // TODO(jokerttu): Implement unlock capture orientation feature, https://github.com/flutter/flutter/issues/97540.
-    throw UnimplementedError('unlockCaptureOrientation() is not implemented.');
+    try {
+      await _hostApi.unlockCaptureOrientation(cameraId);
+    } on PlatformException catch (e) {
+      if (e.code == 'channel-error') {
+        // A plugin from before flash and capture orientation.
+        throw UnimplementedError(
+            'unlockCaptureOrientation() is not implemented.');
+      }
+      throw CameraException(e.code, e.message);
+    }
   }
 
   @override
@@ -337,8 +353,15 @@ class CameraLinux extends CameraPlatform {
 
   @override
   Future<void> setFlashMode(int cameraId, FlashMode mode) async {
-    // TODO(jokerttu): Implement flash mode support, https://github.com/flutter/flutter/issues/97537.
-    throw UnimplementedError('setFlashMode() is not implemented.');
+    try {
+      await _hostApi.setFlashMode(cameraId, mode.name);
+    } on PlatformException catch (e) {
+      if (e.code == 'channel-error') {
+        // A plugin from before flash and capture orientation.
+        throw UnimplementedError('setFlashMode() is not implemented.');
+      }
+      throw CameraException(e.code, e.message);
+    }
   }
 
   @override

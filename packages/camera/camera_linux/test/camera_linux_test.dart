@@ -450,10 +450,67 @@ void main() {
         );
       });
 
-      test('Should throw UnimplementedError when flash mode is set', () async {
+      test('Should set the flash mode with the plugin', () async {
         // Act
+        for (final FlashMode mode in FlashMode.values) {
+          await plugin.setFlashMode(cameraId, mode);
+        }
+
+        // Assert
         expect(
+          verify(mockApi.setFlashMode(cameraId, captureAny)).captured,
+          <String>['off', 'auto', 'always', 'torch'],
+        );
+      });
+
+      test('Should pass on that a camera has no flash', () async {
+        // Arrange
+        when(mockApi.setFlashMode(cameraId, 'torch')).thenAnswer((_) async =>
+            throw PlatformException(code: 'FLASH_ERROR', message: 'none'));
+
+        // Act and assert
+        await expectLater(
           () => plugin.setFlashMode(cameraId, FlashMode.torch),
+          throwsA(isA<CameraException>()
+              .having((CameraException e) => e.code, 'code', 'FLASH_ERROR')),
+        );
+      });
+
+      test('Should lock and unlock the capture orientation', () async {
+        // Act
+        await plugin.lockCaptureOrientation(
+            cameraId, DeviceOrientation.landscapeLeft);
+        await plugin.unlockCaptureOrientation(cameraId);
+
+        // Assert
+        verify(mockApi.lockCaptureOrientation(cameraId, 'landscapeLeft'));
+        verify(mockApi.unlockCaptureOrientation(cameraId));
+      });
+
+      test('Should have no flash or orientation lock with an older plugin',
+          () async {
+        // Arrange
+        final PlatformException none =
+            PlatformException(code: 'channel-error', message: 'none');
+        when(mockApi.setFlashMode(cameraId, 'off'))
+            .thenAnswer((_) async => throw none);
+        when(mockApi.lockCaptureOrientation(cameraId, 'portraitUp'))
+            .thenAnswer((_) async => throw none);
+        when(mockApi.unlockCaptureOrientation(cameraId))
+            .thenAnswer((_) async => throw none);
+
+        // Act and assert
+        await expectLater(
+          () => plugin.setFlashMode(cameraId, FlashMode.off),
+          throwsA(isA<UnimplementedError>()),
+        );
+        await expectLater(
+          () => plugin.lockCaptureOrientation(
+              cameraId, DeviceOrientation.portraitUp),
+          throwsA(isA<UnimplementedError>()),
+        );
+        await expectLater(
+          () => plugin.unlockCaptureOrientation(cameraId),
           throwsA(isA<UnimplementedError>()),
         );
       });
@@ -646,27 +703,6 @@ void main() {
         expect(await plugin.getMaxZoomLevel(cameraId), 1.0);
         expect(
           () => plugin.setZoomLevel(cameraId, 2.0),
-          throwsA(isA<UnimplementedError>()),
-        );
-      });
-
-      test(
-          'Should throw UnimplementedError when lock capture orientation is called',
-          () async {
-        // Act
-        expect(
-          () => plugin.lockCaptureOrientation(
-              cameraId, DeviceOrientation.portraitUp),
-          throwsA(isA<UnimplementedError>()),
-        );
-      });
-
-      test(
-          'Should throw UnimplementedError when unlock capture orientation is called',
-          () async {
-        // Act
-        expect(
-          () => plugin.unlockCaptureOrientation(cameraId),
           throwsA(isA<UnimplementedError>()),
         );
       });

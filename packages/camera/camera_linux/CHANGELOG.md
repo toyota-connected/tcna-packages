@@ -1,3 +1,7 @@
+## Unreleased
+
+* Adds flash modes and the capture orientation lock. They need a `camera_pipewire` later than v3.1.0; with an older one they throw an `UnimplementedError`.
+
 ## 0.2.0
 
 * Needs `camera_pipewire` from ivi-homescreen-plugins v3.1.0 for the image stream. With an older one it stays empty.
