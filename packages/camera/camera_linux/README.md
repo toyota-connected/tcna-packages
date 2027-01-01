@@ -45,6 +45,11 @@ Which sizes, formats and controls there are depends on the camera; see the
   `external` unless libcamera knows where it is, so USB cameras are.
 - The preview, in the size of the `ResolutionPreset`, and pausing it.
 - Taking a picture.
+- Recording a video with or without sound, as MP4 with H.264 and AAC, pausing
+  it, and streaming images meanwhile. The plugin needs GStreamer for it, with
+  an encoder; without, `startVideoRecording` fails with the error
+  `not_implemented` or `recording_failed`. The video is turned the way the
+  device was held, or locked, when it started.
 - The image stream, from several cameras at once.
 - Zoom, exposure mode and offset, and focus mode, for cameras that have the
   controls. The exposure offset can be set only while the exposure is locked.
@@ -59,8 +64,6 @@ Which sizes, formats and controls there are depends on the camera; see the
 
 ## Missing features on the Linux platform
 
-- Recording a video. `startVideoRecording` and `stopVideoRecording` fail with
-  the error `not_implemented`; pausing and resuming throw an `UnsupportedError`.
 - Exposure points and focus points, which throw an `UnsupportedError`.
 
 ## Error handling

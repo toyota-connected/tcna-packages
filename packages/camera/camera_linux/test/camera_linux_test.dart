@@ -410,13 +410,31 @@ void main() {
         verify(mockApi.startVideoRecording(any));
       });
 
-      test('capturing fails if trying to stream', () async {
-        // Act and Assert
-        expect(
-          () => plugin.startVideoCapturing(VideoCaptureOptions(cameraId,
-              streamCallback: (CameraImageData imageData) {})),
-          throwsA(isA<UnimplementedError>()),
-        );
+      test('Should stream images while recording, until it stops', () async {
+        // Arrange
+        final List<String> calls = <String>[];
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        final channel = MethodChannel('camera_linux/image_stream/$cameraId');
+        messenger.setMockMethodCallHandler(channel, (MethodCall call) async {
+          calls.add(call.method);
+          return null;
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+        when(mockApi.stopVideoRecording(any))
+            .thenAnswer((_) async => '/test/path.mp4');
+
+        // Act
+        await plugin.startVideoCapturing(VideoCaptureOptions(cameraId,
+            streamCallback: (CameraImageData imageData) {}));
+        await pumpEventQueue();
+        expect(calls, <String>['listen']);
+        await plugin.stopVideoRecording(cameraId);
+        await pumpEventQueue();
+
+        // Assert
+        verify(mockApi.startVideoRecording(cameraId));
+        expect(calls, <String>['listen', 'cancel']);
       });
 
       test('Should stop a video recording and return the file', () async {
@@ -431,23 +449,44 @@ void main() {
         expect(file.path, '/test/path.mp4');
       });
 
-      test('Should throw UnsupportedError when pause video recording is called',
-          () async {
+      test('Should pause and resume a video recording', () async {
         // Act
-        expect(
-          () => plugin.pauseVideoRecording(cameraId),
-          throwsA(isA<UnsupportedError>()),
+        await plugin.pauseVideoRecording(cameraId);
+        await plugin.resumeVideoRecording(cameraId);
+
+        // Assert
+        verifyInOrder(<Object?>[
+          mockApi.pauseVideoRecording(cameraId),
+          mockApi.resumeVideoRecording(cameraId),
+        ]);
+      });
+
+      test('Should pass on that no video is being recorded', () async {
+        // Arrange
+        when(mockApi.pauseVideoRecording(cameraId)).thenAnswer((_) async =>
+            throw PlatformException(code: 'not_recording', message: 'none'));
+
+        // Act and Assert
+        await expectLater(
+          plugin.pauseVideoRecording(cameraId),
+          throwsA(isA<CameraException>()
+              .having((e) => e.code, 'code', 'not_recording')),
         );
       });
 
-      test(
-          'Should throw UnsupportedError when resume video recording is called',
+      test('Should throw UnimplementedError to pause with an older plugin',
           () async {
-        // Act
-        expect(
-          () => plugin.resumeVideoRecording(cameraId),
-          throwsA(isA<UnsupportedError>()),
-        );
+        // Arrange
+        when(mockApi.pauseVideoRecording(cameraId)).thenAnswer((_) async =>
+            throw PlatformException(code: 'channel-error', message: 'none'));
+        when(mockApi.resumeVideoRecording(cameraId)).thenAnswer((_) async =>
+            throw PlatformException(code: 'channel-error', message: 'none'));
+
+        // Act and Assert
+        await expectLater(plugin.pauseVideoRecording(cameraId),
+            throwsA(isA<UnimplementedError>()));
+        await expectLater(plugin.resumeVideoRecording(cameraId),
+            throwsA(isA<UnimplementedError>()));
       });
 
       test('Should set the flash mode with the plugin', () async {

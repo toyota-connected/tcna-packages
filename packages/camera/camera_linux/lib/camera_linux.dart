@@ -65,6 +65,10 @@ class CameraLinux extends CameraPlatform {
   /// The size of each initialized camera's pictures.
   final Map<int, Size> _sizes = <int, Size>{};
 
+  /// The images streamed while a camera records, by camera id.
+  final Map<int, StreamSubscription<CameraImageData>> _recordedImages =
+      <int, StreamSubscription<CameraImageData>>{};
+
   /// Camera specific method channels to allow communicating with specific cameras.
   final Map<int, MethodChannel> _cameraChannels = <int, MethodChannel>{};
 
@@ -254,6 +258,7 @@ class CameraLinux extends CameraPlatform {
 
   @override
   Future<void> dispose(int cameraId) async {
+    await _recordedImages.remove(cameraId)?.cancel();
     await _hostApi.dispose(cameraId);
     _cameras.remove(cameraId);
     _sizes.remove(cameraId);
@@ -363,16 +368,22 @@ class CameraLinux extends CameraPlatform {
 
   @override
   Future<void> startVideoCapturing(VideoCaptureOptions options) async {
-    if (options.streamCallback != null || options.streamOptions != null) {
-      throw UnimplementedError('Streaming is not currently supported on Linux');
-    }
+    final int cameraId = options.cameraId;
+    await _hostApi.startVideoRecording(cameraId);
 
-    // Currently none of `options` is supported on Linux, so it's not passed.
-    await _hostApi.startVideoRecording(options.cameraId);
+    final void Function(CameraImageData image)? callback =
+        options.streamCallback;
+    if (callback != null) {
+      await _recordedImages.remove(cameraId)?.cancel();
+      _recordedImages[cameraId] =
+          onStreamedFrameAvailable(cameraId, options: options.streamOptions)
+              .listen(callback);
+    }
   }
 
   @override
   Future<XFile> stopVideoRecording(int cameraId) async {
+    await _recordedImages.remove(cameraId)?.cancel();
     final String path = await _hostApi.stopVideoRecording(cameraId);
 
     return XFile(path);
@@ -380,12 +391,28 @@ class CameraLinux extends CameraPlatform {
 
   @override
   Future<void> pauseVideoRecording(int cameraId) async {
-    throw UnsupportedError('pauseVideoRecording() is not implemented.');
+    try {
+      await _hostApi.pauseVideoRecording(cameraId);
+    } on PlatformException catch (e) {
+      if (e.code == 'channel-error') {
+        // A plugin from before video recording.
+        throw UnimplementedError('pauseVideoRecording() is not implemented.');
+      }
+      throw CameraException(e.code, e.message);
+    }
   }
 
   @override
   Future<void> resumeVideoRecording(int cameraId) async {
-    throw UnsupportedError('resumeVideoRecording() is not implemented.');
+    try {
+      await _hostApi.resumeVideoRecording(cameraId);
+    } on PlatformException catch (e) {
+      if (e.code == 'channel-error') {
+        // A plugin from before video recording.
+        throw UnimplementedError('resumeVideoRecording() is not implemented.');
+      }
+      throw CameraException(e.code, e.message);
+    }
   }
 
   @override
