@@ -50,16 +50,18 @@ Which sizes, formats and controls there are depends on the camera; see the
   controls. The exposure offset can be set only while the exposure is locked.
 - Flash modes, for back cameras on a device with a flash LED.
 - Locking the capture orientation, which turns the pictures.
+- Detecting how the device is held, where it has a built-in camera and an
+  accelerometer that iio-sensor-proxy knows. Elsewhere
+  `value.deviceOrientation` is `landscapeRight`.
+- Turning a built-in camera's preview upright for the screen. A screen locked
+  to portrait is taken into account, one locked to landscape is not. The
+  preview of a front camera is not mirrored.
 
 ## Missing features on the Linux platform
 
 - Recording a video. `startVideoRecording` and `stopVideoRecording` fail with
   the error `not_implemented`; pausing and resuming throw an `UnsupportedError`.
 - Exposure points and focus points, which throw an `UnsupportedError`.
-- Detecting the device's orientation. `value.deviceOrientation` is always
-  `landscapeRight`, so give `lockCaptureOrientation` an orientation on a phone:
-  without one it locks to that.
-- Turning the preview for the device's orientation. Pictures are turned.
 
 ## Error handling
 
