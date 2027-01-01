@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:stream_transform/stream_transform.dart';
 
 import 'src/messages.g.dart';
+import 'src/preview.dart';
 
 /// An implementation of [CameraPlatform] for Linux.
 class CameraLinux extends CameraPlatform {
@@ -33,12 +34,36 @@ class CameraLinux extends CameraPlatform {
   /// restart it disposes of the cameras the code before made.  A plugin from
   /// before this does not know the channel, and nothing changes.
   late final Future<void> _started = () async {
+    _lifecycle.setMethodCallHandler(handleLifecycleCall);
     try {
       await _lifecycle.invokeMethod<void>('start');
     } on MissingPluginException {
       // An older plugin.
     }
   }();
+
+  /// How the device is held: null until the plugin tells, which it does for a
+  /// built-in camera where there is an accelerometer.
+  final ValueNotifier<DeviceOrientation?> _held =
+      ValueNotifier<DeviceOrientation?>(null);
+
+  /// Handles the plugin's calls that are not for one camera.
+  ///
+  /// This is only exposed for test purposes. It shouldn't be used by clients
+  /// of the plugin as it may break or change at any time.
+  @visibleForTesting
+  Future<dynamic> handleLifecycleCall(MethodCall call) async {
+    if (call.method != 'deviceOrientation') {
+      throw MissingPluginException();
+    }
+    _held.value = DeviceOrientation.values.asNameMap()[call.arguments];
+  }
+
+  /// The cameras made, by id, for turning their previews.
+  final Map<int, CameraDescription> _cameras = <int, CameraDescription>{};
+
+  /// The size of each initialized camera's pictures.
+  final Map<int, Size> _sizes = <int, Size>{};
 
   /// Camera specific method channels to allow communicating with specific cameras.
   final Map<int, MethodChannel> _cameraChannels = <int, MethodChannel>{};
@@ -182,8 +207,10 @@ class CameraLinux extends CameraPlatform {
     await _started;
     try {
       // If resolutionPreset is not specified, plugin selects the highest resolution possible.
-      return await _hostApi.create(
+      final int cameraId = await _hostApi.create(
           cameraDescription.name, _pigeonMediaSettings(mediaSettings));
+      _cameras[cameraId] = cameraDescription;
+      return cameraId;
     } on PlatformException catch (e) {
       throw CameraException(e.code, e.message);
     }
@@ -211,6 +238,7 @@ class CameraLinux extends CameraPlatform {
       throw CameraException(e.code, e.message);
     }
 
+    _sizes[cameraId] = Size(reply.width, reply.height);
     cameraEventStreamController.add(
       CameraInitializedEvent(
         cameraId,
@@ -227,6 +255,8 @@ class CameraLinux extends CameraPlatform {
   @override
   Future<void> dispose(int cameraId) async {
     await _hostApi.dispose(cameraId);
+    _cameras.remove(cameraId);
+    _sizes.remove(cameraId);
 
     // Destroy method channel after camera is disposed to be able to handle last messages.
     if (_cameraChannels.containsKey(cameraId)) {
@@ -267,10 +297,17 @@ class CameraLinux extends CameraPlatform {
 
   @override
   Stream<DeviceOrientationChangedEvent> onDeviceOrientationChanged() {
-    // TODO(jokerttu): Implement device orientation detection, https://github.com/flutter/flutter/issues/97540.
-    // Force device orientation to landscape as by default camera plugin uses portraitUp orientation.
-    return Stream<DeviceOrientationChangedEvent>.value(
-      const DeviceOrientationChangedEvent(DeviceOrientation.landscapeRight),
+    return Stream<DeviceOrientationChangedEvent>.multi(
+      (MultiStreamController<DeviceOrientationChangedEvent> controller) {
+        // Landscape where it is not known, as the camera package takes
+        // portraitUp by default.
+        void send() => controller.add(DeviceOrientationChangedEvent(
+            _held.value ?? DeviceOrientation.landscapeRight));
+        send();
+        _held.addListener(send);
+        controller.onCancel = () => _held.removeListener(send);
+      },
+      isBroadcast: true,
     );
   }
 
@@ -502,7 +539,13 @@ class CameraLinux extends CameraPlatform {
 
   @override
   Widget buildPreview(int cameraId) {
-    return Texture(textureId: cameraId);
+    final CameraDescription? camera = _cameras[cameraId];
+    final Size? size = _sizes[cameraId];
+    if (camera == null || size == null) {
+      return Texture(textureId: cameraId);
+    }
+    return CameraLinuxPreview(
+        cameraId: cameraId, camera: camera, size: size, held: _held);
   }
 
   /// Converts messages received from the native platform into camera events.

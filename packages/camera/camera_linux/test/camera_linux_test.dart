@@ -633,13 +633,17 @@ void main() {
         );
       });
 
-      test('Should build a texture widget as preview widget', () async {
+      testWidgets('Should show the texture as preview widget',
+          (WidgetTester tester) async {
         // Act
-        final Widget widget = plugin.buildPreview(cameraId);
+        await tester.pumpWidget(Directionality(
+          textDirection: TextDirection.ltr,
+          child: plugin.buildPreview(cameraId),
+        ));
 
-        // Act
-        expect(widget is Texture, isTrue);
-        expect((widget as Texture).textureId, cameraId);
+        // Assert
+        expect(
+            tester.widget<Texture>(find.byType(Texture)).textureId, cameraId);
       });
 
       test('Should throw UnimplementedError when handling unknown method', () {
