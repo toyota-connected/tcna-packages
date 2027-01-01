@@ -128,4 +128,10 @@ abstract class CameraApi {
 
   /// Sets the given camera's flash, by the name of its FlashMode.
   void setFlashMode(int cameraId, String mode);
+
+  /// Leaves out of the given camera's video what comes until it is resumed.
+  void pauseVideoRecording(int cameraId);
+
+  /// Goes on with the given camera's video after a pause.
+  void resumeVideoRecording(int cameraId);
 }
