@@ -437,6 +437,66 @@ void main() {
         expect(calls, <String>['listen', 'cancel']);
       });
 
+      for (final (ImageFormatGroup asked, Object? arguments, String? sent)
+          in <(ImageFormatGroup, Object?, String?)>[
+        (ImageFormatGroup.unknown, null, null),
+        (ImageFormatGroup.yuv420, null, 'yuv420'),
+        (ImageFormatGroup.jpeg, null, 'yuv420'),
+        (
+          ImageFormatGroup.nv21,
+          <String, String>{'imageFormat': 'nv21'},
+          'nv21'
+        ),
+        (
+          ImageFormatGroup.bgra8888,
+          <String, String>{'imageFormat': 'bgra8888'},
+          'bgra8888'
+        ),
+        // From a plugin that does not know of formats.
+        (
+          ImageFormatGroup.nv21,
+          <String, String>{'imageFormat': 'nv21'},
+          'yuv420'
+        ),
+      ]) {
+        test('Should ask for ${asked.name()} images and take $sent', () async {
+          // Arrange
+          when(mockApi.initialize(any))
+              .thenAnswer((_) async => PlatformSize(width: 2, height: 2));
+          await plugin.initializeCamera(cameraId, imageFormatGroup: asked);
+          Object? listened;
+          final messenger =
+              TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+          final channel = EventChannel('camera_linux/image_stream/$cameraId');
+          messenger.setMockStreamHandler(channel, MockStreamHandler.inline(
+              onListen: (Object? arguments, MockStreamHandlerEventSink events) {
+            listened = arguments;
+            events.success(<String, Object?>{
+              'width': 2,
+              'height': 2,
+              'formatGroup': sent,
+              'raw': 'raw',
+              'planes': <Object?>[
+                <String, Object?>{
+                  'bytes': Uint8List(8),
+                  'bytesPerRow': 2,
+                },
+              ],
+            });
+          }));
+          addTearDown(() => messenger.setMockStreamHandler(channel, null));
+
+          // Act
+          final CameraImageData image =
+              await plugin.onStreamedFrameAvailable(cameraId).first;
+
+          // Assert
+          expect(listened, arguments);
+          expect(image.format.group.name(), sent ?? 'yuv420');
+          expect(image.format.raw, 'raw');
+        });
+      }
+
       test('Should stop a video recording and return the file', () async {
         // Arrange
         const String stubPath = '/test/path.mp4';

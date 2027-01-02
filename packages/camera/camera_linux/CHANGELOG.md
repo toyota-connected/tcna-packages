@@ -1,5 +1,6 @@
 ## Unreleased
 
+* Streams images as NV21 or BGRA if `imageFormatGroup` asks for it. Needs a `camera_pipewire` or `camera` plugin later than v3.1.0; with an older one the images are still I420, and say so. JPEG gives I420 too.
 * Records videos, with pausing and with images streamed meanwhile. Needs a `camera_pipewire` later than v3.1.0; with an older one `startVideoRecording` still fails with `not_implemented`.
 * Reports how the device is held, for a device with a built-in camera and an accelerometer, and turns the preview upright for the screen. They need a `camera_pipewire` later than v3.1.0; with an older one the orientation stays `landscapeRight`.
 * Adds flash modes and the capture orientation lock. They need a `camera_pipewire` later than v3.1.0; with an older one they throw an `UnimplementedError`.

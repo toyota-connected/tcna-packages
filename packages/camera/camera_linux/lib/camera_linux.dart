@@ -65,6 +65,9 @@ class CameraLinux extends CameraPlatform {
   /// The size of each initialized camera's pictures.
   final Map<int, Size> _sizes = <int, Size>{};
 
+  /// The format each camera was initialized to stream images in, by camera id.
+  final Map<int, ImageFormatGroup> _imageFormats = <int, ImageFormatGroup>{};
+
   /// The images streamed while a camera records, by camera id.
   final Map<int, StreamSubscription<CameraImageData>> _recordedImages =
       <int, StreamSubscription<CameraImageData>>{};
@@ -97,8 +100,20 @@ class CameraLinux extends CameraPlatform {
   }) {
     // Each camera has a channel of its own, so cameras can stream at once.
     return EventChannel('camera_linux/image_stream/$cameraId')
-        .receiveBroadcastStream()
+        .receiveBroadcastStream(_imageStreamArguments(cameraId))
         .map<CameraImageData>(_decodeCameraImageData);
+  }
+
+  /// What the image stream is listened to with.
+  ///
+  /// A plugin from before image formats ignores it and sends I420, as it does
+  /// for the formats that are not named here.
+  Map<String, String>? _imageStreamArguments(int cameraId) {
+    return switch (_imageFormats[cameraId]) {
+      ImageFormatGroup.nv21 => <String, String>{'imageFormat': 'nv21'},
+      ImageFormatGroup.bgra8888 => <String, String>{'imageFormat': 'bgra8888'},
+      _ => null,
+    };
   }
 
   CameraImageData _decodeCameraImageData(dynamic event) {
@@ -128,6 +143,8 @@ class CameraLinux extends CameraPlatform {
     switch (s?.toLowerCase()) {
       case 'bgra8888':
         return ImageFormatGroup.bgra8888;
+      case 'nv21':
+        return ImageFormatGroup.nv21;
       // Treat all 4:2:0 variants as yuv420 in the *group*:
       case 'yuv420':
       case 'i420':
@@ -225,6 +242,8 @@ class CameraLinux extends CameraPlatform {
     int cameraId, {
     ImageFormatGroup imageFormatGroup = ImageFormatGroup.unknown,
   }) async {
+    _imageFormats[cameraId] = imageFormatGroup;
+
     /// Creates channel for camera events.
     _cameraChannels.putIfAbsent(cameraId, () {
       final MethodChannel channel =
@@ -259,6 +278,7 @@ class CameraLinux extends CameraPlatform {
   @override
   Future<void> dispose(int cameraId) async {
     await _recordedImages.remove(cameraId)?.cancel();
+    _imageFormats.remove(cameraId);
     await _hostApi.dispose(cameraId);
     _cameras.remove(cameraId);
     _sizes.remove(cameraId);

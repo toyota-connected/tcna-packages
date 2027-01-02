@@ -50,7 +50,7 @@ Which sizes, formats and controls there are depends on the camera; see the
   an encoder; without, `startVideoRecording` fails with the error
   `not_implemented` or `recording_failed`. The video is turned the way the
   device was held, or locked, when it started.
-- The image stream, from several cameras at once.
+- The image stream, from several cameras at once, as I420, NV21 or BGRA.
 - Zoom, exposure mode and offset, and focus mode, for cameras that have the
   controls. The exposure offset can be set only while the exposure is locked.
 - Flash modes, for back cameras on a device with a flash LED.
